@@ -1,5 +1,3 @@
-## Usage
-
 Portal makes it easy to “teleport” views between hierarchies in four simple steps:
 
 1. Wrap your root view in a `PortalContainer`  
