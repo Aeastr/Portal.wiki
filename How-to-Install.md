@@ -1,5 +1,3 @@
-## Installation
-
 [![Swift Package Manager](https://img.shields.io/badge/SPM-compatible-brightgreen.svg?style=flat)](https://swift.org/package-manager/)
 
 **Requirements**
