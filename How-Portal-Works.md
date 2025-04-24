@@ -15,11 +15,7 @@ Under the hood, PortalContainer:
 - Hosts a single `PortalLayerView` that renders all floating layers during transitions  
 
 ![Architecture](https://github.com/user-attachments/assets/998eaf85-598e-4b13-8f1c-8890f5d7aa8f)
-<img
-  src="./images/portal-architecture.png"
-  alt="Portal Architecture"
-  style="max-width:600px; width:100%; height:auto;"
-/>
+
 ---
 
 ### 2. Mark Your Views  
