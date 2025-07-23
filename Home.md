@@ -5,6 +5,19 @@
 - **Effortless transitions:** Move elements smoothly between views, even across navigation boundaries.
 - **Flexible:** Works with sheets, navigation stacks, and custom containers.
 - **Modern:** Built for SwiftUI, compatible with iOS 15.0 and later.
+- **iOS 17 Optimized:** Takes advantage of modern SwiftUI features like Environment values and completion criteria.
+
+---
+
+## 🚀 Key Features
+
+- **`PortalContainer { ... }`** - Manages the overlay window logic required for floating portal animations across hierarchies.
+- **`.portalContainer()`** - View extension for easily wrapping any view hierarchy in a `PortalContainer`.
+- **`.portalSource(id:)` & `.portalSource(item:)`** - Mark views as source anchors using string IDs or `Identifiable` items.
+- **`.portalDestination(id:)` & `.portalDestination(item:)`** - Mark views as destination anchors.
+- **`.portalTransition(id: isActive: ...)` & `.portalTransition(item: ...)`** - Drive transitions with boolean bindings or optional `Identifiable` items.
+- **`PortalTransitionConfig`** - Comprehensive configuration for animations, timing, and corner styling.
+- **iOS 15+ Compatible** - Maintains backward compatibility with fallback implementations.
 
 ---
 
@@ -16,15 +29,15 @@
 - [How Portal Works](./How-Portal-Works)
 - [Animations](./Animations)
 
-
 ---
 
 ## Why Portal?
 
-Traditional SwiftUI transitions are limited to a single view hierarchy. **Portal** lets you "teleport" elements between views, continuity—perfect for delightful, user-centered UI flows.
+Traditional SwiftUI transitions are limited to a single view hierarchy. **Portal** lets you "teleport" elements between views, maintaining visual continuity—perfect for delightful, user-centered UI flows.
 
 - **No hacks:** Clean, idiomatic SwiftUI.
 - **Maximum creative freedom:** Design transitions that feel magical, not mechanical.
+- **Cross-hierarchy support:** Works across sheets, navigation, and any view boundaries.
 
 ---
 
@@ -37,7 +50,7 @@ Traditional SwiftUI transitions are limited to a single view hierarchy. **Portal
 
 ---
 
-**Portal** is built for designers and developers who want to push SwiftUI beyond the ordinary.  
+**Portal** is built for designers and developers who want to push SwiftUI beyond the ordinary.
 Questions, ideas, or want to contribute? [Open an issue](https://github.com/aeastr/portal/issues) or join the discussion!
 
 ---
