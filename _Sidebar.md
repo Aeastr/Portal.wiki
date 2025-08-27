@@ -5,3 +5,4 @@
 - [Examples](./Examples)
 - [How Portal Works](./How-Portal-Works)
 - [Animations](./Animations)
+- [FlowingHeader](./FlowingHeader)
