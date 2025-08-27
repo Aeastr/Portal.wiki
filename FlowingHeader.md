@@ -221,7 +221,7 @@ NavigationStack {
         .padding(.vertical, 24)
         
         // Filter tags and photo grid...
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 2), count: 3), spacing: 2) {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
             ForEach(filteredPhotos) { photo in
                 PhotoGridItem(photo: photo)
             }
@@ -246,7 +246,7 @@ NavigationStack {
         )
         .tint(.green)
         .padding(.horizontal, 24)
-        .padding(.vertical, 20)
+        .padding(.vertical, 24)
         
         ForEach(messages) { message in
             MessageRow(message: message)
@@ -268,7 +268,7 @@ NavigationStack {
             UserAvatar(user: user, size: 100)
         }
         .padding(.horizontal, 24)
-        .padding(.vertical, 20)
+        .padding(.vertical, 24)
         
         // Stats and settings sections...
         StatsSection(stats: stats)
@@ -284,6 +284,28 @@ NavigationStack {
 .flowingHeader(user.name, customView: UserAvatar(user: user, size: 32))
 ```
 
+### Gallery with Image
+
+Using the Image API for custom images:
+
+```swift
+NavigationStack {
+    ScrollView {
+        FlowingHeaderView("Gallery", image: Image(systemName: "photo.on.rectangle.angled"), subtitle: "Your art collection")
+            .padding(.horizontal, 24)
+            .padding(.vertical, 24)
+        
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 2), spacing: 8) {
+            ForEach(artworks) { artwork in
+                ArtworkCard(artwork: artwork)
+            }
+        }
+    }
+    .flowingHeaderDestination("Gallery")
+}
+.flowingHeader("Gallery")
+```
+
 ### Text-Only Header
 
 Based on `PortalFlowingHeaderExample_FlowingHeaderTextOnlyExample`:
@@ -293,7 +315,7 @@ NavigationStack {
     ScrollView {
         FlowingHeaderView("Settings", subtitle: "Manage your preferences")
             .padding(.horizontal, 24)
-            .padding(.vertical, 20)
+            .padding(.vertical, 24)
         
         SettingsSection(title: "General") {
             SettingsRow(title: "Notifications", subtitle: "Manage alerts", icon: "bell", color: .orange)
