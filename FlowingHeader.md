@@ -2,6 +2,10 @@
 
 **PortalFlowingHeader** provides smooth, scroll-based transitions where header content flows from the scroll view into the navigation bar as you scroll. Perfect for creating polished, native-feeling iOS experiences.
 
+## Demo
+
+![FlowingHeader Demo](demo.gif)
+
 ## Overview
 
 FlowingHeader creates elegant transitions where:
@@ -25,20 +29,39 @@ import PortalFlowingHeader
 
 ## Basic Usage
 
-### Icon-Based Header
+FlowingHeader follows SwiftUI conventions with multiple initializer patterns, similar to `Button`:
 
-The simplest setup uses an SF Symbol icon:
+### Text-Only Header
+
+The simplest header with just title and subtitle:
+
+```swift
+NavigationStack {
+    ScrollView {
+        FlowingHeaderView("Settings", subtitle: "Manage your preferences")
+        
+        // Your content here
+        SettingsList()
+    }
+    .flowingHeaderDestination("Settings")
+}
+.flowingHeader("Settings")
+```
+
+### System Image Header
+
+Add an SF Symbol icon:
 
 ```swift
 NavigationStack {
     ScrollView {
         FlowingHeaderView(
-            icon: "star.fill",
-            title: "Favorites",
+            "Favorites",
+            systemImage: "star.fill", 
             subtitle: "Your starred items"
         )
+        .tint(.yellow)  // Use standard SwiftUI tinting!
         
-        // Your scroll content here
         ForEach(items) { item in
             ItemRow(item: item)
         }
@@ -48,28 +71,66 @@ NavigationStack {
 .flowingHeader("Favorites")
 ```
 
+### Bundle Image Header
+
+Use an image from your app bundle:
+
+```swift
+FlowingHeaderView(
+    "Gallery", 
+    image: "hero-photo", 
+    subtitle: "Your collection"
+)
+.padding(.horizontal, 24)
+.padding(.vertical, 20)
+```
+
 ### Custom View Header  
 
-For more complex headers with avatars, images, or custom layouts:
+For complex headers with custom layouts:
 
 ```swift
 NavigationStack {
     ScrollView {
-        FlowingHeaderView(
-            customView: ProfileAvatar(user: currentUser),
-            title: "Profile", 
-            subtitle: "Account settings"
-        )
+        FlowingHeaderView("Profile", subtitle: "Account settings") {
+            UserAvatar(user: currentUser, size: 100)
+        }
+        .padding(.horizontal, 24)
+        .padding(.vertical, 20)
         
-        // Profile content
         ProfileSettingsView()
     }
     .flowingHeaderDestination("Profile") {
-        ProfileAvatar(user: currentUser)
+        // Use lightweight placeholder - it's just for anchor positioning
+        Color.clear.frame(width: 32, height: 32)
     }
 }
-.flowingHeader("Profile", customView: ProfileAvatar(user: currentUser))
+.flowingHeader("Profile", customView: Color.clear.frame(width: 32, height: 32))
 ```
+
+## Flow Control
+
+FlowingHeader supports fine-grained control over which elements animate to the navigation bar:
+
+### Title Only (Static Header Content)
+```swift
+// Title flows, header content stays static during scroll
+.flowingHeader("Settings")
+```
+
+### Title + System Image Flow
+```swift
+// Both title and icon flow to navigation bar
+.flowingHeader("Messages", systemImage: "message.fill")
+```
+
+### Title + Custom View Flow  
+```swift
+// Both title and custom view flow to navigation bar
+.flowingHeader("Profile", customView: UserAvatarSmall())
+```
+
+The presence or absence of `systemImage`/`customView` parameters in `.flowingHeader()` determines what flows to the navigation bar.
 
 ## Architecture
 
@@ -107,80 +168,141 @@ Control when and how the transition occurs:
 
 ### Header Styling
 
-Customize the header appearance:
+Use standard SwiftUI modifiers as shown in the examples:
 
 ```swift
-FlowingHeaderView(
-    icon: "heart.fill",
-    title: "Loved Items",
-    subtitle: "Your favorites",
-    iconSize: 72,                    // Larger icon
-    gradientColor1: .pink,           // Custom gradient
-    gradientColor2: .purple,
-    verticalPadding: 20             // More spacing
-)
+FlowingHeaderView("Messages", systemImage: "message.circle.fill", subtitle: "Stay connected")
+    .tint(.green)                   // Icon color
+    .padding(.horizontal, 24)       // Horizontal spacing
+    .padding(.vertical, 20)         // Vertical spacing
+```
+
+### Progressive Enhancement
+
+Start simple and add complexity as needed:
+
+```swift
+// Start with basics (text-only)
+FlowingHeaderView("Settings", subtitle: "Manage your preferences")
+
+// Add a system icon
+FlowingHeaderView("Photos", systemImage: "camera.fill", subtitle: "Your memories")
+
+// Add styling
+FlowingHeaderView("Messages", systemImage: "message.circle.fill", subtitle: "Stay connected")
+    .tint(.green)
+    .padding(.horizontal, 24)
+    .padding(.vertical, 20)
+
+// Or go fully custom
+FlowingHeaderView("Profile", subtitle: "Your account") {
+    UserAvatar(user: user, size: 100)
+}
 ```
 
 ## Examples
 
-### Photo Gallery
+All examples below correspond to working implementations in `FlowingHeaderExample.swift`:
+
+### Photo Gallery (Static Header)
+
+Based on `PortalFlowingHeaderExample_FlowingHeaderExample`:
 
 ```swift
-struct PhotoGallery: View {
-    @State private var photos: [Photo] = []
-    
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-                FlowingHeaderView(
-                    customView: GalleryThumbnail(),
-                    title: "Photos",
-                    subtitle: "\(photos.count) memories"
-                )
-                
-                LazyVGrid(columns: columns) {
-                    ForEach(photos) { photo in
-                        PhotoThumbnail(photo: photo)
-                    }
-                }
-            }
-            .flowingHeaderDestination("Photos") {
-                GalleryThumbnail()
+NavigationStack {
+    ScrollView {
+        FlowingHeaderView(
+            "Photos",
+            systemImage: "camera.fill", 
+            subtitle: "\(photos.count) memories captured"
+        )
+        .tint(.purple)
+        .padding(.horizontal, 24)
+        .padding(.vertical, 24)
+        
+        // Filter tags and photo grid...
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 2), count: 3), spacing: 2) {
+            ForEach(filteredPhotos) { photo in
+                PhotoGridItem(photo: photo)
             }
         }
-        .flowingHeader("Photos", customView: GalleryThumbnail())
     }
+    .flowingHeaderDestination("Photos")
 }
+.flowingHeader("Photos") // Icon stays static, only title flows
 ```
 
-### Settings Screen
+### Messages App (Flowing Icon)
+
+Based on `PortalFlowingHeaderExample_FlowingHeaderFlowingIconExample`:
 
 ```swift
-struct SettingsView: View {
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-                FlowingHeaderView(
-                    icon: "gear",
-                    title: "Settings",
-                    subtitle: "Customize your experience"
-                )
-                
-                SettingsSection("Account") {
-                    SettingsRow("Profile", icon: "person")
-                    SettingsRow("Privacy", icon: "lock")
-                }
-                
-                SettingsSection("Appearance") {
-                    SettingsRow("Theme", icon: "paintbrush")
-                    SettingsRow("Font Size", icon: "textformat")
-                }
-            }
-            .flowingHeaderDestination("Settings")
+NavigationStack {
+    ScrollView {
+        FlowingHeaderView(
+            "Messages",
+            systemImage: "message.circle.fill",
+            subtitle: "\(messages.count) conversations"
+        )
+        .tint(.green)
+        .padding(.horizontal, 24)
+        .padding(.vertical, 20)
+        
+        ForEach(messages) { message in
+            MessageRow(message: message)
         }
-        .flowingHeader("Settings")
+    }
+    .flowingHeaderDestination("Messages", systemImage: "message.circle.fill")
+}
+.flowingHeader("Messages", systemImage: "message.circle.fill") // Both title and icon flow
+```
+
+### Profile with Custom Avatar
+
+Based on `PortalFlowingHeaderExample_FlowingHeaderCustomViewExample`:
+
+```swift
+NavigationStack {
+    ScrollView {
+        FlowingHeaderView(user.name, subtitle: user.bio) {
+            UserAvatar(user: user, size: 100)
+        }
+        .padding(.horizontal, 24)
+        .padding(.vertical, 20)
+        
+        // Stats and settings sections...
+        StatsSection(stats: stats)
+        SettingsSection(title: "Account") {
+            SettingsRow(title: "Personal Information", subtitle: "Update your details", icon: "person.circle", color: .blue)
+            // More settings...
+        }
+    }
+    .flowingHeaderDestination(user.name) {
+        UserAvatar(user: user, size: 32)
     }
 }
+.flowingHeader(user.name, customView: UserAvatar(user: user, size: 32))
+```
+
+### Text-Only Header
+
+Based on `PortalFlowingHeaderExample_FlowingHeaderTextOnlyExample`:
+
+```swift
+NavigationStack {
+    ScrollView {
+        FlowingHeaderView("Settings", subtitle: "Manage your preferences")
+            .padding(.horizontal, 24)
+            .padding(.vertical, 20)
+        
+        SettingsSection(title: "General") {
+            SettingsRow(title: "Notifications", subtitle: "Manage alerts", icon: "bell", color: .orange)
+            SettingsRow(title: "Privacy", subtitle: "Security settings", icon: "lock", color: .blue)
+        }
+    }
+    .flowingHeaderDestination("Settings")
+}
+.flowingHeader("Settings") // Only title flows
 ```
 
 ## Advanced Usage
@@ -214,10 +336,11 @@ Headers that update based on data:
 
 ```swift
 FlowingHeaderView(
-    icon: viewModel.categoryIcon,
-    title: viewModel.categoryName,
+    viewModel.categoryName,
+    systemImage: viewModel.categoryIcon, 
     subtitle: "\(viewModel.items.count) items"
 )
+.tint(viewModel.categoryColor)
 ```
 
 ## Limitations
@@ -267,6 +390,25 @@ NavigationStack {
 - Anchor calculations are cached during scroll
 - Custom views should be lightweight for best performance
 - Large images should use async loading
+
+### Lightweight Placeholders
+
+For custom view destinations, use lightweight placeholders since they're invisible and only serve as anchor points:
+
+```swift
+// ✅ Good - Lightweight placeholder
+.flowingHeaderDestination("Profile") {
+    Color.clear.frame(width: 32, height: 32)
+}
+.flowingHeader("Profile", customView: Color.clear.frame(width: 32, height: 32))
+
+// ❌ Avoid - Heavy view rendered invisibly
+.flowingHeaderDestination("Profile") {
+    ComplexUserProfileView(user: user) // Waste of resources
+}
+```
+
+The destination views are completely invisible (`opacity(0)`) and only used for anchor positioning, so simple geometric placeholders work perfectly.
 
 ## Troubleshooting
 
