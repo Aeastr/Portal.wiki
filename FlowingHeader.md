@@ -10,6 +10,7 @@
 
 FlowingHeader creates elegant transitions where:
 - Header icons/images scale and move to the navigation bar
+- Bundle images (using `Image("name")`) can flow to the navigation bar
 - Titles smoothly transition from large header text to navigation bar titles
 - Custom views animate between positions with proper scaling
 - Everything responds naturally to scroll gestures with momentum
@@ -71,19 +72,28 @@ NavigationStack {
 .flowingHeader("Favorites")
 ```
 
-### Bundle Image Header
+### Image Header
 
-Use an image from your app bundle:
+Add a custom image from your app bundle:
 
 ```swift
-FlowingHeaderView(
-    "Gallery", 
-    image: "hero-photo", 
-    subtitle: "Your collection"
-)
-.padding(.horizontal, 24)
-.padding(.vertical, 20)
+NavigationStack {
+    ScrollView {
+        FlowingHeaderView(
+            "Gallery",
+            image: Image("patina"), 
+            subtitle: "Your collection"
+        )
+        
+        ForEach(items) { item in
+            ItemRow(item: item)
+        }
+    }
+    .flowingHeaderDestination("Gallery")
+}
+.flowingHeader("Gallery")
 ```
+
 
 ### Custom View Header  
 
@@ -124,13 +134,21 @@ FlowingHeader supports fine-grained control over which elements animate to the n
 .flowingHeader("Messages", systemImage: "message.fill")
 ```
 
+### Title + Image Flow
+```swift
+// Both title and image flow to navigation bar
+.flowingHeader("Gallery", image: Image("patina"))
+```
+
+**Note:** When using images, they automatically resize and scale during transition. The image maintains its aspect ratio while transitioning from the header size to the navigation bar size.
+
 ### Title + Custom View Flow  
 ```swift
 // Both title and custom view flow to navigation bar
 .flowingHeader("Profile", customView: UserAvatarSmall())
 ```
 
-The presence or absence of `systemImage`/`customView` parameters in `.flowingHeader()` determines what flows to the navigation bar.
+The presence or absence of `systemImage`/`image`/`customView` parameters in `.flowingHeader()` determines what flows to the navigation bar.
 
 ## Architecture
 
@@ -188,6 +206,9 @@ FlowingHeaderView("Settings", subtitle: "Manage your preferences")
 // Add a system icon
 FlowingHeaderView("Photos", systemImage: "camera.fill", subtitle: "Your memories")
 
+// Add a bundle image
+FlowingHeaderView("Gallery", image: Image("patina"), subtitle: "Your collection")
+
 // Add styling
 FlowingHeaderView("Messages", systemImage: "message.circle.fill", subtitle: "Stay connected")
     .tint(.green)
@@ -203,6 +224,46 @@ FlowingHeaderView("Profile", subtitle: "Your account") {
 ## Examples
 
 All examples below correspond to working implementations in `FlowingHeaderExample.swift`:
+
+### Dynamic Multi-Style Example
+
+Based on `FlowingHeaderMultiStyleExample` - demonstrates runtime switching between different header styles:
+
+```swift
+NavigationStack {
+    ScrollView {
+        // Dynamic header that changes based on user selection
+        Group {
+            switch selectedStyle {
+            case .textOnly:
+                FlowingHeaderView("Dynamic Header", subtitle: "Text only style")
+            case .withIcon:
+                FlowingHeaderView("Dynamic Header", systemImage: "sparkles", subtitle: "With system icon")
+                    .tint(.pink)
+            case .withCustom:
+                FlowingHeaderView("Dynamic Header", subtitle: "With custom view") {
+                    GradientCircle(colors: [.purple, .pink])
+                }
+            }
+        }
+        .animation(.smooth(duration: 0.3), value: selectedStyle)
+        
+        // Style picker allows users to switch between modes
+        Picker("Header Style", selection: $selectedStyle) {
+            Text("Text Only").tag(HeaderStyle.textOnly)
+            Text("With Icon").tag(HeaderStyle.withIcon) 
+            Text("Custom View").tag(HeaderStyle.withCustom)
+        }
+        .pickerStyle(.segmented)
+    }
+    .flowingHeaderDestination("Dynamic Header") {
+        if selectedStyle == .withCustom {
+            GradientCircle(colors: [.purple, .pink]).frame(width: 32, height: 32)
+        }
+    }
+}
+.flowingHeader("Dynamic Header", customView: selectedStyle == .withCustom ? AnyView(GradientCircle(colors: [.purple, .pink]).frame(width: 32, height: 32)) : AnyView(EmptyView()))
+```
 
 ### Photo Gallery (Static Header)
 
@@ -286,12 +347,12 @@ NavigationStack {
 
 ### Gallery with Image
 
-Using the Image API for custom images:
+Using the Image API for custom images with flowing transition:
 
 ```swift
 NavigationStack {
     ScrollView {
-        FlowingHeaderView("Gallery", image: Image(systemName: "photo.on.rectangle.angled"), subtitle: "Your art collection")
+        FlowingHeaderView("Gallery", image: Image("patina"), subtitle: "Your art collection")
             .padding(.horizontal, 24)
             .padding(.vertical, 24)
         
@@ -301,9 +362,9 @@ NavigationStack {
             }
         }
     }
-    .flowingHeaderDestination("Gallery")
+    .flowingHeaderDestination("Gallery", image: Image("patina"))
 }
-.flowingHeader("Gallery")
+.flowingHeader("Gallery", image: Image("patina"))
 ```
 
 ### Text-Only Header
@@ -328,6 +389,55 @@ NavigationStack {
 ```
 
 ## Advanced Usage
+
+### Dynamic Header Switching
+
+FlowingHeader supports runtime switching between different header styles. This allows you to dynamically change between text-only, system images, custom images, and custom views based on app state:
+
+```swift
+@State private var headerStyle: HeaderStyle = .textOnly
+
+NavigationStack {
+    ScrollView {
+        // Header changes based on selected style
+        Group {
+            switch headerStyle {
+            case .textOnly:
+                FlowingHeaderView("Dynamic Header", subtitle: "Text only style")
+            case .withIcon:
+                FlowingHeaderView("Dynamic Header", systemImage: "sparkles", subtitle: "With system icon")
+                    .tint(.pink)
+            case .withImage:
+                FlowingHeaderView("Dynamic Header", image: Image("patina"), subtitle: "With custom image")
+            case .withCustom:
+                FlowingHeaderView("Dynamic Header", subtitle: "With custom view") {
+                    GradientCircle(colors: [.purple, .pink])
+                }
+            }
+        }
+        .animation(.smooth(duration: 0.3), value: headerStyle)
+        
+        // Style picker and content...
+    }
+    .flowingHeaderDestination("Dynamic Header") {
+        // Conditionally provide destination views
+        if headerStyle == .withCustom {
+            GradientCircle(colors: [.purple, .pink]).frame(width: 32, height: 32)
+        }
+    }
+}
+.flowingHeader("Dynamic Header", 
+    systemImage: headerStyle == .withIcon ? "sparkles" : nil,
+    image: headerStyle == .withImage ? Image("patina") : nil,
+    customView: headerStyle == .withCustom ? AnyView(GradientCircle(colors: [.purple, .pink]).frame(width: 32, height: 32)) : AnyView(EmptyView())
+)
+```
+
+**Key Points for Dynamic Switching:**
+- Use `Group` with conditional logic to switch header content
+- Add `.animation()` to smooth transitions between styles
+- Conditionally provide `systemImage`, `image`, or `customView` parameters
+- Ensure destination anchors match the current style
 
 ### Multiple Headers
 
