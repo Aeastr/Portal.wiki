@@ -140,8 +140,6 @@ FlowingHeader supports fine-grained control over which elements animate to the n
 .flowingHeader("Gallery", image: Image("patina"))
 ```
 
-**Note:** When using images, they automatically resize and scale during transition. The image maintains its aspect ratio while transitioning from the header size to the navigation bar size.
-
 ### Title + Custom View Flow  
 ```swift
 // Both title and custom view flow to navigation bar
@@ -224,50 +222,6 @@ FlowingHeaderView("Profile", subtitle: "Your account") {
 ## Examples
 
 All examples below correspond to working implementations in `FlowingHeaderExample.swift`:
-
-### Dynamic Multi-Style Example
-
-Based on `FlowingHeaderMultiStyleExample` - demonstrates runtime switching between different header styles:
-
-```swift
-NavigationStack {
-    ScrollView {
-        // Dynamic header that changes based on user selection
-        Group {
-            switch selectedStyle {
-            case .textOnly:
-                FlowingHeaderView("Dynamic Header", subtitle: "Text only style")
-            case .withIcon:
-                FlowingHeaderView("Dynamic Header", systemImage: "sparkles", subtitle: "With system icon")
-                    .tint(.pink)
-            case .withCustom:
-                FlowingHeaderView("Dynamic Header", subtitle: "With custom view") {
-                    GradientCircle(colors: [.purple, .pink])
-                }
-            }
-        }
-        .animation(.smooth(duration: 0.3), value: selectedStyle)
-        
-        // Style picker allows users to switch between modes
-        Picker("Header Style", selection: $selectedStyle) {
-            Text("Text Only").tag(HeaderStyle.textOnly)
-            Text("With Icon").tag(HeaderStyle.withIcon) 
-            Text("Custom View").tag(HeaderStyle.withCustom)
-        }
-        .pickerStyle(.segmented)
-    }
-    .flowingHeaderDestination("Dynamic Header") {
-        if selectedStyle == .withCustom {
-            GradientCircle(colors: [.purple, .pink]).frame(width: 32, height: 32)
-        }
-    }
-}
-.flowingHeader("Dynamic Header", 
-    systemImage: headerStyle == .withIcon ? "sparkles" : nil,
-    image: headerStyle == .withImage ? Image("patina") : nil,
-    customView: headerStyle == .withCustom ? AnyView(GradientCircle(colors: [.purple, .pink])) : nil
-)
-```
 
 ### Photo Gallery (Static Header)
 
