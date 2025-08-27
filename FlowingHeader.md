@@ -115,7 +115,7 @@ NavigationStack {
         Color.clear.frame(width: 32, height: 32)
     }
 }
-.flowingHeader("Profile", customView: Color.clear.frame(width: 32, height: 32))
+.flowingHeader("Profile", customView: AnyView(UserAvatarSmall()))
 ```
 
 ## Flow Control
@@ -145,7 +145,7 @@ FlowingHeader supports fine-grained control over which elements animate to the n
 ### Title + Custom View Flow  
 ```swift
 // Both title and custom view flow to navigation bar
-.flowingHeader("Profile", customView: UserAvatarSmall())
+.flowingHeader("Profile", customView: AnyView(UserAvatarSmall()))
 ```
 
 The presence or absence of `systemImage`/`image`/`customView` parameters in `.flowingHeader()` determines what flows to the navigation bar.
@@ -262,7 +262,11 @@ NavigationStack {
         }
     }
 }
-.flowingHeader("Dynamic Header", customView: selectedStyle == .withCustom ? AnyView(GradientCircle(colors: [.purple, .pink]).frame(width: 32, height: 32)) : AnyView(EmptyView()))
+.flowingHeader("Dynamic Header", 
+    systemImage: headerStyle == .withIcon ? "sparkles" : nil,
+    image: headerStyle == .withImage ? Image("patina") : nil,
+    customView: headerStyle == .withCustom ? AnyView(GradientCircle(colors: [.purple, .pink])) : nil
+)
 ```
 
 ### Photo Gallery (Static Header)
@@ -342,7 +346,7 @@ NavigationStack {
         UserAvatar(user: user, size: 32)
     }
 }
-.flowingHeader(user.name, customView: UserAvatar(user: user, size: 32))
+.flowingHeader(user.name, customView: AnyView(UserAvatar(user: user)))
 ```
 
 ### Gallery with Image
@@ -425,19 +429,30 @@ NavigationStack {
             GradientCircle(colors: [.purple, .pink]).frame(width: 32, height: 32)
         }
     }
+    .flowingHeaderDestination("Dynamic Header",
+        systemImage: headerStyle == .withIcon ? "sparkles" : nil,
+        image: headerStyle == .withImage ? Image("patina") : nil
+    ) {
+        if headerStyle == .withCustom {
+            GradientCircle(colors: [.purple, .pink]).frame(width: 32, height: 32)
+        }
+    }
 }
 .flowingHeader("Dynamic Header", 
     systemImage: headerStyle == .withIcon ? "sparkles" : nil,
     image: headerStyle == .withImage ? Image("patina") : nil,
-    customView: headerStyle == .withCustom ? AnyView(GradientCircle(colors: [.purple, .pink]).frame(width: 32, height: 32)) : AnyView(EmptyView())
+    customView: headerStyle == .withCustom ? AnyView(GradientCircle(colors: [.purple, .pink])) : nil
 )
 ```
 
 **Key Points for Dynamic Switching:**
-- Use `Group` with conditional logic to switch header content
+- Use `Group` with conditional logic to switch header content  
 - Add `.animation()` to smooth transitions between styles
-- Conditionally provide `systemImage`, `image`, or `customView` parameters
-- Ensure destination anchors match the current style
+- Use the multi-parameter `.flowingHeader()` variant with optional parameters for dynamic content
+- Match destination anchors using the multi-parameter `.flowingHeaderDestination()` variant
+- **Never apply sizing constraints (`.frame()`) to views inside `.flowingHeader()` - size is determined by source and destination anchor bounds**
+- **Sizing is allowed in source (FlowingHeaderView content) and destination (.flowingHeaderDestination content), but NOT in .flowingHeader() modifier**
+- Priority order for multiple parameters: customView > image > systemImage
 
 ### Multiple Headers
 
@@ -532,7 +547,7 @@ For custom view destinations, use lightweight placeholders since they're invisib
 .flowingHeaderDestination("Profile") {
     Color.clear.frame(width: 32, height: 32)
 }
-.flowingHeader("Profile", customView: Color.clear.frame(width: 32, height: 32))
+.flowingHeader("Profile", customView: AnyView(UserAvatar()))
 
 // ❌ Avoid - Heavy view rendered invisibly
 .flowingHeaderDestination("Profile") {
