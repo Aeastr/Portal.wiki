@@ -251,30 +251,6 @@ NavigationStack {
 .flowingHeader("Photos") // Icon stays static, only title flows
 ```
 
-### Messages App (Flowing Icon)
-
-Based on `PortalFlowingHeaderExample_FlowingHeaderFlowingIconExample`:
-
-```swift
-NavigationStack {
-    ScrollView {
-        FlowingHeaderView(
-            "Messages",
-            systemImage: "message.circle.fill",
-            subtitle: "\(messages.count) conversations"
-        )
-        .tint(.green)
-        .padding(.horizontal, 24)
-        .padding(.vertical, 24)
-        
-        ForEach(messages) { message in
-            MessageRow(message: message)
-        }
-    }
-    .flowingHeaderDestination("Messages", systemImage: "message.circle.fill")
-}
-.flowingHeader("Messages", systemImage: "message.circle.fill") // Both title and icon flow
-```
 
 ### Profile with Custom Avatar
 
