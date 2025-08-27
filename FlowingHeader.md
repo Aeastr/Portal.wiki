@@ -9,10 +9,10 @@
 ## Overview
 
 FlowingHeader creates elegant transitions where:
-- Header icons/images scale and move to the navigation bar
+- Header accessories (icons/images/custom views) scale and move to the navigation bar
 - Bundle images (using `Image("name")`) can flow to the navigation bar
 - Titles smoothly transition from large header text to navigation bar titles
-- Custom views animate between positions with proper scaling
+- Custom accessories animate between positions with proper scaling
 - Everything responds naturally to scroll gestures with momentum
 
 ## Requirements
@@ -51,7 +51,7 @@ NavigationStack {
 
 ### System Image Header
 
-Add an SF Symbol icon:
+Add an SF Symbol accessory:
 
 ```swift
 NavigationStack {
@@ -74,7 +74,7 @@ NavigationStack {
 
 ### Image Header
 
-Add a custom image from your app bundle:
+Add a custom image accessory from your app bundle:
 
 ```swift
 NavigationStack {
@@ -97,7 +97,7 @@ NavigationStack {
 
 ### Custom View Header  
 
-For complex headers with custom layouts:
+For complex headers with custom accessory views:
 
 ```swift
 NavigationStack {
@@ -124,29 +124,29 @@ FlowingHeader supports fine-grained control over which elements animate to the n
 
 ### Title Only (Static Header Content)
 ```swift
-// Title flows, header content stays static during scroll
+// Title flows, header accessory stays static during scroll
 .flowingHeader("Settings")
 ```
 
 ### Title + System Image Flow
 ```swift
-// Both title and icon flow to navigation bar
+// Both title and system image accessory flow to navigation bar
 .flowingHeader("Messages", systemImage: "message.fill")
 ```
 
 ### Title + Image Flow
 ```swift
-// Both title and image flow to navigation bar
+// Both title and image accessory flow to navigation bar
 .flowingHeader("Gallery", image: Image("patina"))
 ```
 
 ### Title + Custom View Flow  
 ```swift
-// Both title and custom view flow to navigation bar
+// Both title and custom view accessory flow to navigation bar
 .flowingHeader("Profile", customView: AnyView(UserAvatarSmall()))
 ```
 
-The presence or absence of `systemImage`/`image`/`customView` parameters in `.flowingHeader()` determines what flows to the navigation bar.
+The presence or absence of `systemImage`/`image`/`customView` parameters in `.flowingHeader()` determines which accessory flows to the navigation bar.
 
 ## Architecture
 
