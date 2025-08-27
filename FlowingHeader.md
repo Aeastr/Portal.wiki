@@ -1,5 +1,7 @@
 # FlowingHeader
 
+> **Early Release:** FlowingHeader is currently in early development. Expect API changes and limitations with complex navigation scenarios.
+
 **PortalFlowingHeader** provides smooth, scroll-based transitions where header content flows from the scroll view into the navigation bar as you scroll. Perfect for creating polished, native-feeling iOS experiences.
 
 ## Demo
