@@ -220,6 +220,47 @@ FlowingHeaderView(
 )
 ```
 
+## Limitations
+
+### Navigation Stack Compatibility
+
+FlowingHeader works best with **simple NavigationStack hierarchies**. It may have issues with:
+
+- **Navigation pushes** (`.navigationDestination`) - The header system can become confused when navigating between views
+- **Complex navigation hierarchies** - Deep navigation stacks may break anchor tracking
+- **Modal presentations over navigation** - Sheets and fullscreen covers can disrupt the header system
+
+**Recommended approach:**
+```swift
+// ✅ Good - Simple navigation
+NavigationStack {
+    ScrollView { ... }
+    .flowingHeaderDestination("Title")
+}
+.flowingHeader("Title")
+
+// ⚠️ Problematic - May break on navigation
+NavigationStack {
+    ScrollView { ... }
+    .navigationDestination(for: Item.self) { item in
+        DetailView(item: item)  // Header may not work properly here
+    }
+    .flowingHeaderDestination("Title")
+}
+.flowingHeader("Title")
+```
+
+**Workarounds:**
+- Use FlowingHeader only on root/main views in your navigation hierarchy
+- Disable FlowingHeader when deep navigation is required
+
+### Other Limitations
+
+- **iOS 18+ only** - Uses scroll tracking APIs not available in earlier versions
+- **ScrollView dependent** - Designed specifically for ScrollView, may not work with List in all cases
+- **Single header per view** - Multiple FlowingHeaders in one view are not supported
+- **Performance with complex custom views** - Very complex custom views may cause frame drops
+
 ## Performance Notes
 
 - Headers are optimized for smooth 120fps scrolling
@@ -234,6 +275,19 @@ FlowingHeaderView(
 1. **Check modifier placement** - `.flowingHeader()` must be outside `NavigationStack`
 2. **Verify title matching** - Titles in all three places must be identical
 3. **Ensure iOS 18+** - FlowingHeader requires iOS 18.0 or later
+4. **Navigation conflicts** - Remove FlowingHeader from views with `.navigationDestination`
+
+### Header Breaks After Navigation
+
+This is a **known limitation**. FlowingHeader may stop working after:
+- Navigating with `.navigationDestination`
+- Pushing/popping views in NavigationStack
+- Presenting modals over navigation views
+
+**Solutions:**
+- Use FlowingHeader only on root views
+- Switch to Portal's core transitions for navigation scenarios
+- Recreate the header system after navigation if needed
 
 ### Jerky Animations
 
