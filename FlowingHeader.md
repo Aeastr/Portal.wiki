@@ -184,6 +184,10 @@ Control when and how the transition occurs:
 )
 ```
 
+**Parameters:**
+- `transitionStartOffset` - How far to scroll before transition begins (negative = after scroll starts, positive = before)
+- `transitionRange` - Distance over which the transition occurs (larger = smoother, smaller = snappier)
+
 ### Header Styling
 
 Use standard SwiftUI modifiers as shown in the examples:
@@ -194,6 +198,26 @@ FlowingHeaderView("Messages", systemImage: "message.circle.fill", subtitle: "Sta
     .padding(.horizontal, 24)       // Horizontal spacing
     .padding(.vertical, 20)         // Vertical spacing
 ```
+
+### Accessory Layout
+
+Control how accessories are positioned in the navigation bar:
+
+```swift
+NavigationStack {
+    ScrollView {
+        FlowingHeaderView("Profile", systemImage: "person.circle", subtitle: "Settings")
+        // Content...
+    }
+    .flowingHeaderDestination("Profile", systemImage: "person.circle")
+}
+.flowingHeader("Profile", systemImage: "person.circle")
+.flowingHeaderLayout(.vertical)  // Stack accessory above title
+```
+
+**Layout Options:**
+- `.horizontal` (default) - Accessory positioned side-by-side with title
+- `.vertical` - Accessory stacked on top of title
 
 ### Progressive Enhancement
 
@@ -221,36 +245,19 @@ FlowingHeaderView("Profile", subtitle: "Your account") {
 }
 ```
 
-## Examples
+## Common Patterns
 
-All examples below correspond to working implementations in `FlowingHeaderExample.swift`:
-
-### Photo Gallery (Static Header)
-
-Based on `FlowingHeaderExample`:
+### Static Header (Title Only Flows)
 
 ```swift
 NavigationStack {
     ScrollView {
-        FlowingHeaderView(
-            "Photos",
-            systemImage: "camera.fill", 
-            subtitle: "\(photos.count) memories captured"
-        )
-        .tint(.purple)
-        .padding(.horizontal, 24)
-        .padding(.vertical, 24)
-        
-        // Filter tags and photo grid...
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
-            ForEach(filteredPhotos) { photo in
-                PhotoGridItem(photo: photo)
-            }
-        }
+        FlowingHeaderView("Photos", systemImage: "camera.fill", subtitle: "Your memories")
+        // Content...
     }
     .flowingHeaderDestination("Photos")
 }
-.flowingHeader("Photos") // Icon stays static, only title flows
+.flowingHeader("Photos") // Only title animates to nav bar
 ```
 
 
@@ -355,18 +362,14 @@ NavigationStack {
         
         // Style picker and content...
     }
-    .flowingHeaderDestination("Dynamic Header") {
-        // Conditionally provide destination views
-        if headerStyle == .withCustom {
-            GradientCircle(colors: [.purple, .pink]).frame(width: 32, height: 32)
-        }
-    }
     .flowingHeaderDestination("Dynamic Header",
         systemImage: headerStyle == .withIcon ? "sparkles" : nil,
         image: headerStyle == .withImage ? Image("patina") : nil
     ) {
         if headerStyle == .withCustom {
             GradientCircle(colors: [.purple, .pink]).frame(width: 32, height: 32)
+        } else {
+            EmptyView()
         }
     }
 }
@@ -393,11 +396,9 @@ For complex screens with multiple sections:
 ```swift
 ScrollView {
     // Main header
-    FlowingHeaderView(
-        customView: UserProfile(),
-        title: "Dashboard", 
-        subtitle: "Welcome back"
-    )
+    FlowingHeaderView("Dashboard", subtitle: "Welcome back") {
+        UserProfile()
+    }
     
     // Section headers (non-flowing)
     SectionHeader("Recent Activity")
