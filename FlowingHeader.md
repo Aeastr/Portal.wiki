@@ -152,11 +152,13 @@ The presence or absence of `systemImage`/`image`/`customView` parameters in `.fl
 
 ## Architecture
 
-FlowingHeader uses a three-part system similar to Portal's approach:
+FlowingHeader uses a three-part system to create smooth animations by measuring precise positions:
 
 1. **Source** - `FlowingHeaderView` provides the starting position and content
 2. **Transition** - `.flowingHeader()` tracks scroll and animates between positions  
 3. **Destination** - `.flowingHeaderDestination()` creates invisible anchors in the navigation bar
+
+This system allows the animation to know exactly where elements start and where they should end up, creating pixel-perfect transitions that feel native to iOS.
 
 ### Modifier Placement
 
