@@ -69,9 +69,9 @@ NavigationStack {
             ItemRow(item: item)
         }
     }
-    .flowingHeaderDestination("Favorites")
+    .flowingHeaderDestination("Favorites", systemImage: "star.fill")
 }
-.flowingHeader("Favorites")
+.flowingHeader("Favorites", systemImage: "star.fill")
 ```
 
 ### Image Header
@@ -91,9 +91,9 @@ NavigationStack {
             ItemRow(item: item)
         }
     }
-    .flowingHeaderDestination("Gallery")
+    .flowingHeaderDestination("Gallery", image: Image("patina"))
 }
-.flowingHeader("Gallery")
+.flowingHeader("Gallery", image: Image("patina"))
 ```
 
 
