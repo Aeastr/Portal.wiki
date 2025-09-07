@@ -227,7 +227,7 @@ All examples below correspond to working implementations in `FlowingHeaderExampl
 
 ### Photo Gallery (Static Header)
 
-Based on `PortalFlowingHeaderExample_FlowingHeaderExample`:
+Based on `FlowingHeaderExample`:
 
 ```swift
 NavigationStack {
@@ -256,7 +256,7 @@ NavigationStack {
 
 ### Profile with Custom Avatar
 
-Based on `PortalFlowingHeaderExample_FlowingHeaderCustomViewExample`:
+Based on `FlowingHeaderCustomViewExample`:
 
 ```swift
 NavigationStack {
@@ -305,7 +305,7 @@ NavigationStack {
 
 ### Text-Only Header
 
-Based on `PortalFlowingHeaderExample_FlowingHeaderTextOnlyExample`:
+Based on `FlowingHeaderTextOnlyExample`:
 
 ```swift
 NavigationStack {
