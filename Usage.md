@@ -331,6 +331,12 @@ Both animation types conform to `PortalAnimationProtocol` and can be used interc
 
 ---
 
+### Method 3: Using Portal Groups (Multi-Item Transitions)
+
+For coordinating multiple items animating together, see the dedicated [Portal Groups](./Portal-Groups) guide.
+
+---
+
 👉 For full API documentation, see the source code DocC comments.
 
-➡️ [Continue to Examples](./Examples)
+➡️ [Continue to Portal Groups](./Portal-Groups) | [View Examples](./Examples)
