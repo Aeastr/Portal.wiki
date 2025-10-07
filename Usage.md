@@ -337,6 +337,12 @@ For coordinating multiple items animating together, see the dedicated [Portal Gr
 
 ---
 
+### Debugging
+
+Portal includes a visual debug indicator to help verify the overlay is working correctly. The pink "PortalContainerOverlay" badge appears automatically in DEBUG builds. See the [Debugging Guide](./Debugging) for details.
+
+---
+
 👉 For full API documentation, see the source code DocC comments.
 
-➡️ [Continue to Portal Groups](./Portal-Groups) | [View Examples](./Examples)
+➡️ [Continue to Portal Groups](./Portal-Groups) | [View Examples](./Examples) | [Debugging Guide](./Debugging)
