@@ -42,7 +42,6 @@ let config = PortalTransitionConfig(
 For iOS 17+, use `PortalAnimationWithCompletion` for precise control:
 
 ```swift
-@available(iOS 17.0, *)
 let advancedConfig = PortalTransitionConfig(
     animation: PortalAnimationWithCompletion(
         .smooth(duration: 0.5),

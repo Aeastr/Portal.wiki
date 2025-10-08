@@ -9,8 +9,6 @@ PortalContainer {
 }
 ```
 
-> `.portalContainer()` has been deprecated. Migrate to `PortalContainer { ... }` to guarantee the overlay window is created. One container per window/scene is all you need.
-
 Under the hood, PortalContainer:
 
 - Installs a transparent, non-blocking `PassThroughWindow` above your normal hierarchy
@@ -114,7 +112,6 @@ let simpleConfig = PortalTransitionConfig(
 **iOS 17+ Enhanced Configuration:**
 
 ```swift
-@available(iOS 17.0, *)
 let advancedConfig = PortalTransitionConfig(
   animation: PortalAnimationWithCompletion(
     .smooth(duration: 0.5),
@@ -141,11 +138,6 @@ Both types conform to `PortalAnimationProtocol` and work seamlessly with `Portal
 - Uses `@Observable` macro for efficient state management
 - Supports `AnimationCompletionCriteria` for precise completion detection
 - Leverages modern SwiftUI Environment system
-
-**iOS 15+ Compatibility:**
-- Falls back to `@ObservableObject` and `@EnvironmentObject`
-- Uses duration-based completion timing
-- Maintains full feature parity with legacy implementations
 
 ---
 

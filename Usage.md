@@ -135,8 +135,6 @@ struct SettingsSheetView: View {
 
 > Wrap `PortalContainer { ... }` once at the top of your hierarchy—typically in your `App` or `Scene`. Presented sheets, navigation pushes, and other descendants automatically reuse the overlay window.
 
-> `.portalContainer()` has been deprecated. Migrate any existing usage to `PortalContainer { ... }` to ensure the overlay installs at the root of your hierarchy.
-
 ---
 
 ### Method 2: Using `item` (Identifiable Trigger)
@@ -279,7 +277,6 @@ let simpleConfig = PortalTransitionConfig(
 For iOS 17+, you can use `PortalAnimationWithCompletion` for more precise animation control:
 
 ```swift
-@available(iOS 17.0, *)
 let advancedConfig = PortalTransitionConfig(
     animation: PortalAnimationWithCompletion(
         .smooth(duration: 0.5),

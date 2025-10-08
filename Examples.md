@@ -136,7 +136,7 @@ struct ContentView: View {
 
 ### Best Practices from Examples
 
-1. **Install a single `PortalContainer`** at the root (the `.portalContainer()` modifier is deprecated)
+1. **Install a single `PortalContainer`** at the root
 2. **Use consistent IDs** between source, destination, and transition
 3. **Configure animations** through `PortalTransitionConfig` for consistent behavior
 4. **Handle state properly** - use boolean bindings for simple cases, optional items for data-driven scenarios
