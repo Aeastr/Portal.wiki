@@ -97,13 +97,42 @@ Visual feedback for Portal transitions is currently implemented as example code 
 - Provides scale animation feedback when transitions are active
 - Handles iOS version differences automatically
 
-### Using Visual Feedback in Your App
+### Using `AnimatedPortalLayer`
 
-For now, refer to the source code for implementation details:
+Portal exposes the `AnimatedPortalLayer` protocol so you can author bespoke transition layers that react to the portal lifecycle.
 
-- **[`Sources/Portal/Examples/AnimatedLayer.swift`](../Sources/Portal/Examples/AnimatedLayer.swift)** - Complete implementation with iOS version handling
-- **[`PortalExample_CardGrid.swift`](../Sources/Portal/Examples/PortalExample_CardGrid.swift)** - Usage examples
-- **[`PortalExample_Comparison.swift`](../Sources/Portal/Examples/PortalExample_Comparison.swift)** - More usage patterns
+```swift
+import Portal
+
+struct SparkleLayer<Content: View>: AnimatedPortalLayer {
+    @ViewBuilder var content: () -> Content
+    @State private var blur: CGFloat = 0
+
+    func animatedContent(isActive: Bool) -> some View {
+        content()
+            .blur(radius: blur)
+            .onAppear { blur = 0 }
+            .onChange(of: isActive) { _, active in
+                withAnimation(.smooth(duration: 0.45, extraBounce: 0.3)) {
+                    blur = active ? 6 : 0
+                }
+            }
+    }
+}
+
+// Usage inside a transition
+portalTransition(id: "card", config: config) {
+    SparkleLayer {
+        RoundedRectangle(cornerRadius: 16)
+            .fill(.blue.gradient)
+    }
+}
+```
+
+- `AnimatedPortalLayer` is a `View` protocol; Portal renders it during the transition.
+- Use `animatedContent(isActive:)` to react when the portal begins/ends animating.
+- Combine with `PortalTransitionConfig` for timing, completion criteria, and corner styling.
+- The production examples ship with `AnimatedLayer` (`Sources/Portal/Examples/AnimatedLayer.swift`) as a starting point.
 
 ### Animation Constants
 
