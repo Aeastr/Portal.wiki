@@ -100,7 +100,7 @@ Debug indicators are automatically removed:
 
 **Solution**:
 - Use only one `PortalContainer` per window/scene
-- Remove duplicate `.portalContainer()` modifiers
+- Audit for accidental nested PortalContainer wrappers (or lingering `.portalContainer()` usage)
 - This is expected if you have many portals (like in a grid)
 
 ### Indicators Block UI

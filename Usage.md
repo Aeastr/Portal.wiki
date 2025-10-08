@@ -1,6 +1,6 @@
 ## How to Use Portal
 
-Portal makes it easy to "teleport" views between hierarchies. Here are the two primary ways to drive transitions: using a boolean state (`isActive`) or using an optional identifiable item (`item`).
+Portal makes it easy to "teleport" views between hierarchies. Install a single `PortalContainer` at your root view (App/Scene) and everything beneath it can participate. Here are the two primary ways to drive transitions: using a boolean state (`isActive`) or using an optional identifiable item (`item`).
 
 ---
 
@@ -10,7 +10,7 @@ This method is suitable for transitions controlled by a simple on/off state, oft
 
 **Steps:**
 
-1.  **Wrap in `PortalContainer`:** Enclose the relevant view hierarchy.
+1.  **Wrap in `PortalContainer`:** Install it once at your scene root (examples inline it for brevity).
 2.  **Mark Source with ID:** Use `.portal(id:, .source)` on the starting view, providing a unique string ID.
 3.  **Mark Destination with ID:** Use `.portal(id:, .destination)` on the target view, using the *same* string ID.
 4.  **Attach Transition with `isActive`:** Use `.portalTransition(id:isActive:...)` on an ancestor view, binding it to your `Binding<Bool>` state and using the same string ID.
@@ -28,7 +28,7 @@ struct ExampleBooleanView: View {
     let portalID = "settingsIconTransition" // Define static ID
 
     var body: some View {
-        PortalContainer { // <-- Wrap in PortalContainer (Step 1)
+        PortalContainer { // <-- Wrap once at the root (Step 1)
             VStack {
                 // Source view goes here (Step 2)
                 Image(systemName: "gearshape.fill")
@@ -133,37 +133,9 @@ struct SettingsSheetView: View {
 }
 ```
 
-**Alternative: Using `.portalContainer()` Extension**
+> Wrap `PortalContainer { ... }` once at the top of your hierarchy—typically in your `App` or `Scene`. Presented sheets, navigation pushes, and other descendants automatically reuse the overlay window.
 
-You can also use the convenient `.portalContainer()` extension instead of wrapping in `PortalContainer`:
-
-```swift
-struct ExampleBooleanView: View {
-    @State private var showSettingsSheet: Bool = false
-    let portalID = "settingsIconTransition"
-
-    var body: some View {
-        VStack {
-            Image(systemName: "gearshape.fill")
-                .font(.title)
-                .portalSource(id: portalID)
-                .onTapGesture { showSettingsSheet = true }
-            Spacer()
-        }
-        .sheet(isPresented: $showSettingsSheet) {
-            SettingsSheetView(portalID: portalID)
-        }
-        .portalTransition(
-            id: portalID,
-            config: .init(animation: PortalAnimation(.spring(response: 0.4, dampingFraction: 0.8))),
-            isActive: $showSettingsSheet
-        ) {
-            Image(systemName: "gearshape.fill").font(.title)
-        }
-        .portalContainer() // <-- Use extension method
-    }
-}
-```
+> `.portalContainer()` has been deprecated. Migrate any existing usage to `PortalContainer { ... }` to ensure the overlay installs at the root of your hierarchy.
 
 ---
 
@@ -173,7 +145,7 @@ This method is ideal for data-driven transitions, especially list/grid -> detail
 
 **Steps:**
 
-1.  **Wrap in `PortalContainer`:** Enclose the relevant view hierarchy.
+1.  **Wrap in `PortalContainer`:** Install it once at the root (examples inline it for clarity).
 2.  **Mark Source with Item:** Use `.portal(item:, .source)` on the starting view within your list/grid, passing the specific `Identifiable` item instance.
 3.  **Mark Destination with Item:** Use `.portal(item:, .destination)` on the target view (usually in the presented detail view), passing the corresponding `Identifiable` item instance.
 4.  **Attach Transition with `item`:** Use `.portalTransition(item:...)` on an ancestor view, binding it to your `Binding<Optional<Item>>` state.
@@ -206,42 +178,43 @@ struct CardGridView: View {
     let columns: [GridItem] = Array(repeating: .init(.flexible()), count: 2)
 
     var body: some View {
-        ScrollView {
-            LazyVGrid(columns: columns, spacing: 20) {
-                ForEach(cardData) { card in
-                    VStack(spacing: 12) {
-                        RoundedRectangle(cornerRadius: 16)
-                            .fill(LinearGradient(
-                                gradient: Gradient(colors: card.gradientColors),
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            ))
-                            .frame(height: 120)
-                            .portal(item: card, .source) // Step 2: New unified API
-                        Text(card.title).font(.headline)
+        PortalContainer {
+            ScrollView {
+                LazyVGrid(columns: columns, spacing: 20) {
+                    ForEach(cardData) { card in
+                        VStack(spacing: 12) {
+                            RoundedRectangle(cornerRadius: 16)
+                                .fill(LinearGradient(
+                                    gradient: Gradient(colors: card.gradientColors),
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                ))
+                                .frame(height: 120)
+                                .portal(item: card, .source) // Step 2: New unified API
+                            Text(card.title).font(.headline)
+                        }
+                        .padding(.bottom, 12)
+                        .background(RoundedRectangle(cornerRadius: 16).fill(Color(.secondarySystemBackground)))
+                        .onTapGesture { selectedCard = card }
                     }
-                    .padding(.bottom, 12)
-                    .background(RoundedRectangle(cornerRadius: 16).fill(Color(.secondarySystemBackground)))
-                    .onTapGesture { selectedCard = card }
                 }
+                .padding()
             }
-            .padding()
+            .sheet(item: $selectedCard) { card in
+                CardDetailView(card: card) // Contains Step 3
+            }
+            .portalTransition( // Step 4
+                item: $selectedCard,
+                config: .init(animation: PortalAnimation(.smooth(duration: 0.4, extraBounce: 0.1)))
+            ) { card in // <-- Closure receives item
+                RoundedRectangle(cornerRadius: 16)
+                    .fill(LinearGradient(
+                        gradient: Gradient(colors: card.gradientColors),
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    ))
+            }
         }
-        .sheet(item: $selectedCard) { card in
-            CardDetailView(card: card) // Contains Step 3
-        }
-        .portalTransition( // Step 4
-            item: $selectedCard,
-            config: .init(animation: PortalAnimation(.smooth(duration: 0.4, extraBounce: 0.1)))
-        ) { card in // <-- Closure receives item
-            RoundedRectangle(cornerRadius: 16)
-                .fill(LinearGradient(
-                    gradient: Gradient(colors: card.gradientColors),
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                ))
-        }
-        .portalContainer() // Step 1: Wrap in portal container
     }
 }
 

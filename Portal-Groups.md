@@ -34,6 +34,8 @@ Portal Groups coordinate multiple portal transitions by:
 
 ## Basic Setup
 
+> Tip: As with the core API, install `PortalContainer` once at your root so both the gallery and sheet share the same overlay. Examples inline it for clarity only.
+
 ### Step 1: Mark Sources with Group ID
 
 Use `.portal(item:, .source, groupID:)` on each source view:
@@ -87,43 +89,45 @@ struct MultiPhotoGallery: View {
     let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: 3)
 
     var body: some View {
-        NavigationView {
-            VStack {
-                // Source: Photo Grid
-                LazyVGrid(columns: columns, spacing: 8) {
-                    ForEach(allPhotos) { photo in
-                        PhotoThumbnailView(photo: photo)
-                            .portal(item: photo, .source, groupID: "photoStack")
-                            .onTapGesture {
-                                if selectedPhotos.contains(where: { $0.id == photo.id }) {
-                                    selectedPhotos.removeAll { $0.id == photo.id }
-                                } else {
-                                    selectedPhotos.append(photo)
+        // Install once at the top of your hierarchy (shown inline here for clarity).
+        PortalContainer {
+            NavigationView {
+                VStack {
+                    // Source: Photo Grid
+                    LazyVGrid(columns: columns, spacing: 8) {
+                        ForEach(allPhotos) { photo in
+                            PhotoThumbnailView(photo: photo)
+                                .portal(item: photo, .source, groupID: "photoStack")
+                                .onTapGesture {
+                                    if selectedPhotos.contains(where: { $0.id == photo.id }) {
+                                        selectedPhotos.removeAll { $0.id == photo.id }
+                                    } else {
+                                        selectedPhotos.append(photo)
+                                    }
                                 }
-                            }
+                        }
                     }
-                }
-                .padding()
+                    .padding()
 
-                Spacer()
+                    Spacer()
+                }
+                .navigationTitle("Select Photos")
             }
-            .navigationTitle("Select Photos")
-        }
-        .sheet(isPresented: .constant(!selectedPhotos.isEmpty)) {
-            MultiPhotoDetailView(photos: selectedPhotos) {
-                selectedPhotos.removeAll()
+            .sheet(isPresented: .constant(!selectedPhotos.isEmpty)) {
+                MultiPhotoDetailView(photos: selectedPhotos) {
+                    selectedPhotos.removeAll()
+                }
+            }
+            .portalTransition(
+                items: $selectedPhotos,
+                groupID: "photoStack",
+                config: .init(
+                    animation: PortalAnimation(.spring(response: 0.5, dampingFraction: 0.8))
+                )
+            ) { photo in
+                PhotoLayerView(photo: photo)
             }
         }
-        .portalTransition(
-            items: $selectedPhotos,
-            groupID: "photoStack",
-            config: .init(
-                animation: PortalAnimation(.spring(response: 0.5, dampingFraction: 0.8))
-            )
-        ) { photo in
-            PhotoLayerView(photo: photo)
-        }
-        .portalContainer()
     }
 }
 

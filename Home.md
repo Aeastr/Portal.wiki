@@ -11,8 +11,8 @@
 
 ## 🚀 Key Features
 
-- **`PortalContainer { ... }`** - Manages the overlay window logic required for floating portal animations across hierarchies.
-- **`.portalContainer()`** - View extension for easily wrapping any view hierarchy in a `PortalContainer`.
+- **`PortalContainer { ... }`** - Manages the overlay window logic required for floating portal animations across hierarchies. Install it once at your root view to cover all presentations.
+- **(Deprecated)** `.portalContainer()` - Legacy view modifier that wrapped content in `PortalContainer`. Use the wrapper directly so the portal layer is always installed.
 - **`.portal(id:, .source/.destination)`** - Mark views as source or destination anchors using string IDs.
 - **`.portal(item:, .source/.destination)`** - Mark views using `Identifiable` items.
 - **`.portalTransition(id: isActive: ...)` & `.portalTransition(item: ...)`** - Drive transitions with boolean bindings or optional `Identifiable` items.

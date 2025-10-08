@@ -1,5 +1,7 @@
 ## Examples
 
+> Install `PortalContainer { ... }` once at your root view (App/Scene). The snippets below place it inline for clarity, but in production you typically wrap your root content and let all descendants reuse the overlay.
+
 ### How Portal Differs from SwiftUI's Matched Transitions
 
 **Portal** and SwiftUI's `matchedTransitionSource` / `navigationTransition` both enable animated transitions between views, but they serve different purposes and create distinct effects:
@@ -47,23 +49,24 @@ struct PortalExample_StaticID: View {
     @State private var showDetail = false
     
     var body: some View {
-        VStack {
-            // Code block with Portal source
-            CodeBlockView()
-                .portal(id: "codeBlock", .source)
-                .onTapGesture { showDetail.toggle() }
+        PortalContainer {
+            VStack {
+                // Code block with Portal source
+                CodeBlockView()
+                    .portal(id: "codeBlock", .source)
+                    .onTapGesture { showDetail.toggle() }
+            }
+            .sheet(isPresented: $showDetail) {
+                DetailSheetView()
+            }
+            .portalTransition(
+                id: "codeBlock",
+                config: .init(animation: PortalAnimation(.spring(response: 0.4, dampingFraction: 0.8))),
+                isActive: $showDetail
+            ) {
+                CodeBlockView()
+            }
         }
-        .sheet(isPresented: $showDetail) {
-            DetailSheetView()
-        }
-        .portalTransition(
-            id: "codeBlock",
-            config: .init(animation: PortalAnimation(.spring(response: 0.4, dampingFraction: 0.8))),
-            isActive: $showDetail
-        ) {
-            CodeBlockView()
-        }
-        .portalContainer()
     }
 }
 ```
@@ -76,26 +79,27 @@ struct PortalExample_CardGrid: View {
     let cards: [PortalExample_Card] = [...]
     
     var body: some View {
-        LazyVGrid(columns: columns) {
-            ForEach(cards) { card in
+        PortalContainer {
+            LazyVGrid(columns: columns) {
+                ForEach(cards) { card in
+                    CardView(card: card)
+                        .portal(item: card, .source)
+                        .onTapGesture { selectedCard = card }
+                }
+            }
+            .sheet(item: $selectedCard) { card in
+                CardDetailView(card: card)
+            }
+            .portalTransition(
+                item: $selectedCard,
+                config: .init(
+                    animation: PortalAnimation(.smooth(duration: 0.4, extraBounce: 0.1)),
+                    corners: PortalCorners(source: 16, destination: 20, style: .continuous)
+                )
+            ) { card in
                 CardView(card: card)
-                    .portal(item: card, .source)
-                    .onTapGesture { selectedCard = card }
             }
         }
-        .sheet(item: $selectedCard) { card in
-            CardDetailView(card: card)
-        }
-        .portalTransition(
-            item: $selectedCard,
-            config: .init(
-                animation: PortalAnimation(.smooth(duration: 0.4, extraBounce: 0.1)),
-                corners: PortalCorners(source: 16, destination: 20, style: .continuous)
-            )
-        ) { card in
-            CardView(card: card)
-        }
-        .portalContainer()
     }
 }
 ```
@@ -132,7 +136,7 @@ struct ContentView: View {
 
 ### Best Practices from Examples
 
-1. **Always wrap in `PortalContainer`** or use `.portalContainer()` extension
+1. **Install a single `PortalContainer`** at the root (the `.portalContainer()` modifier is deprecated)
 2. **Use consistent IDs** between source, destination, and transition
 3. **Configure animations** through `PortalTransitionConfig` for consistent behavior
 4. **Handle state properly** - use boolean bindings for simple cases, optional items for data-driven scenarios

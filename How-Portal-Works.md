@@ -1,18 +1,15 @@
-Portal's "magic" comes from decoupling your source and destination views and rendering the transition in a lightweight overlay window.
+Portal's "magic" comes from decoupling your source and destination views and rendering the transition in a lightweight overlay window. Install that window once via `PortalContainer { ... }` at the top of your app hierarchy.
 
 ### 1. Set Up the Overlay
-Wrap your root view in a `PortalContainer` or use the `.portalContainer()` extension:
+Wrap your root view in a `PortalContainer` so the portal layer installs at the top of your hierarchy:
 
 ```swift
-// Method 1: Direct wrapping
 PortalContainer {
   // … your app's root content …
 }
-
-// Method 2: Extension method
-MyRootView()
-  .portalContainer()
 ```
+
+> `.portalContainer()` has been deprecated. Migrate to `PortalContainer { ... }` to guarantee the overlay window is created. One container per window/scene is all you need.
 
 Under the hood, PortalContainer:
 
