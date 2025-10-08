@@ -115,22 +115,20 @@ Debug indicators are automatically removed:
 
 ## Console Logging
 
-For more detailed debugging, Portal includes commented-out print statements in key lifecycle methods. To enable:
+Portal provides structured logging through [`PortalLogs`](https://github.com/Aeastr/Portal#logging--diagnostics), powered by [LogOutLoud](https://github.com/Aeastr/LogOutLoud).
 
-1. Open `PortalContainer.swift`
-2. Uncomment print statements:
-   ```swift
-   // Before
-   // print("add overlay")
+```swift
+PortalLogs.logger.log(
+    "Overlay installed",
+    level: .info,
+    tags: [PortalLogs.Tags.overlay]
+)
+```
 
-   // After
-   print("add overlay")
-   ```
-
-**Key locations**:
-- `setupWindow()`: Scene phase changes
-- `addOverlayWindow()`: Overlay creation
-- `removeOverlayWindow()`: Overlay cleanup
+- Logs surface lifecycle events from `PortalContainer`, overlay management, and transition state changes.
+- In DEBUG builds all levels are enabled; Release builds default to notices and above.
+- Call `PortalLogs.configure(allowedLevels:)` during app launch to tighten or expand filtering.
+- Want an on-device console? Add the `LogOutLoudConsole` product and apply `.logConsole(enabled: true, logger: PortalLogs.logger)` (or call `PortalLogs.enableConsole()` manually) to power `LogConsolePanel()` or a custom viewer.
 
 ---
 
