@@ -8,3 +8,7 @@
 - [How Portal Works](./How-Portal-Works)
 - [Animations](./Animations)
 - [FlowingHeader](./FlowingHeader)
+
+### Advanced (Private APIs)
+- [PortalView](./PortalView) ⚠️
+- [PortalPrivate](./PortalPrivate) ⚠️
