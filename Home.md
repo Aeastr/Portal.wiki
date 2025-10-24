@@ -5,7 +5,6 @@
 - **Effortless transitions:** Move elements smoothly between views, even across navigation boundaries.
 - **Flexible:** Works with sheets, navigation stacks, and custom containers.
 - **Modern:** Built for SwiftUI, compatible with iOS 15.0 and later.
-- **iOS 17 Optimized:** Takes advantage of modern SwiftUI features like Environment values and completion criteria.
 
 ---
 
@@ -15,7 +14,7 @@
 - **`.portal(id:, .source/.destination)`** - Mark views as source or destination anchors using string IDs.
 - **`.portal(item:, .source/.destination)`** - Mark views using `Identifiable` items.
 - **`.portalTransition(id: isActive: ...)` & `.portalTransition(item: ...)`** - Drive transitions with boolean bindings or optional `Identifiable` items.
-- **`PortalTransitionConfig`** - Comprehensive configuration for animations, timing, and corner styling.
+- **Flexible Animation Control** - Use any SwiftUI `Animation` with optional corner radius morphing and completion criteria.
 - **iOS 15+ Compatible** - Maintains backward compatibility with fallback implementations.
 
 ---

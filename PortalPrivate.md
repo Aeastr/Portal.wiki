@@ -59,7 +59,8 @@ struct ContentView: View {
             // Trigger transition
             .portalPrivateTransition(
                 id: "myView",
-                isActive: $showDetail
+                isActive: $showDetail,
+                animation: .spring(response: 0.4, dampingFraction: 0.8)
             )
 
             .sheet(isPresented: $showDetail) {
@@ -104,12 +105,14 @@ PhotoView()
 // Boolean state
 .portalPrivateTransition(
     id: "myPortal",
-    isActive: $showDetail
+    isActive: $showDetail,
+    animation: .spring(response: 0.4, dampingFraction: 0.8)
 )
 
 // Optional item
 .portalPrivateTransition(
-    item: $selectedPhoto
+    item: $selectedPhoto,
+    animation: .smooth(duration: 0.4)
 )
 ```
 
@@ -119,13 +122,16 @@ PhotoView()
 .portalPrivateTransition(
     ids: ["portal1", "portal2", "portal3"],
     groupID: "group",
-    isActive: $showAll
+    isActive: $showAll,
+    animation: .spring(response: 0.4, dampingFraction: 0.8)
 )
 
-// Multiple items
+// Multiple items with stagger
 .portalPrivateTransition(
     items: $selectedPhotos,
-    groupID: "photoGrid"
+    groupID: "photoGrid",
+    animation: .smooth(duration: 0.4),
+    staggerDelay: 0.05
 )
 ```
 
@@ -237,7 +243,10 @@ struct PhotoGrid: View {
                     Text(photo.caption)
                 }
             }
-            .portalPrivateTransition(item: $selectedPhoto)
+            .portalPrivateTransition(
+                item: $selectedPhoto,
+                animation: .spring(response: 0.4, dampingFraction: 0.8)
+            )
         }
     }
 }
@@ -269,7 +278,11 @@ Portal(id: "view", .destination) {
     MyView() // Separate instance
 }
 
-.portalTransition(id: "view", isActive: $show) {
+.portalTransition(
+    id: "view",
+    isActive: $show,
+    animation: .spring(response: 0.4, dampingFraction: 0.8)
+) {
     MyView() // Third instance for animation
 }
 
@@ -281,7 +294,11 @@ AnimatedLayer(portalID: "view") {
 
 PortalPrivateDestination(id: "view") // Mirror of same instance
 
-.portalPrivateTransition(id: "view", isActive: $show)
+.portalPrivateTransition(
+    id: "view",
+    isActive: $show,
+    animation: .spring(response: 0.4, dampingFraction: 0.8)
+)
 // No layer view needed - uses the mirrored instance
 ```
 

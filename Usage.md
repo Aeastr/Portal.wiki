@@ -71,22 +71,24 @@ struct SettingsSheetView: View {
 
 **4. Attach Transition:**
 
-Use `.portalTransition(id:isActive:...)` with `PortalTransitionConfig`:
+Use `.portalTransition(id:isActive:...)` with direct animation parameters:
 *   `id`: The static string identifier used in steps 2 & 3.
-*   `config`: A `PortalTransitionConfig` object containing animation and styling settings.
 *   `isActive`: Your `Binding<Bool>` state variable.
+*   `animation`: The `Animation` to use (defaults to `.smooth(duration: 0.4)`).
+*   `completionCriteria`: How to detect animation completion (defaults to `.removed`).
+*   `in corners`: Optional `PortalCorners` for corner radius transitions.
 *   `layerView`: A closure `() -> LayerView` defining the animating view.
 
 ```swift
 // Applied to the VStack or another ancestor in ExampleBooleanView
 .portalTransition(
     id: portalID, // <-- Step 4a: Use static ID
-    config: .init(animation: PortalAnimation(.spring(response: 0.4, dampingFraction: 0.8))),
     isActive: $showSettingsSheet, // <-- Step 4b: Bind to Bool state
-    layerView: { // <-- Step 4c: Define layer view (no arguments)
-        Image(systemName: "gearshape.fill").font(.title)
-    }
-)
+    animation: .spring(response: 0.4, dampingFraction: 0.8), // <-- Step 4c: Animation
+    completionCriteria: .removed // <-- Step 4d: Completion detection
+) { // <-- Step 4e: Define layer view (no arguments)
+    Image(systemName: "gearshape.fill").font(.title)
+}
 ```
 
 **Complete `isActive` Example:**
@@ -113,8 +115,8 @@ struct ExampleBooleanView: View {
             }
             .portalTransition( // Step 4
                 id: portalID,
-                config: .init(animation: PortalAnimation(.spring(response: 0.4, dampingFraction: 0.8))),
-                isActive: $showSettingsSheet
+                isActive: $showSettingsSheet,
+                animation: .spring(response: 0.4, dampingFraction: 0.8)
             ) {
                 Image(systemName: "gearshape.fill").font(.title)
             }
@@ -203,7 +205,7 @@ struct CardGridView: View {
             }
             .portalTransition( // Step 4
                 item: $selectedCard,
-                config: .init(animation: PortalAnimation(.smooth(duration: 0.4, extraBounce: 0.1)))
+                animation: .smooth(duration: 0.4, extraBounce: 0.1)
             ) { card in // <-- Closure receives item
                 RoundedRectangle(cornerRadius: 16)
                     .fill(LinearGradient(
@@ -239,65 +241,101 @@ struct CardDetailView: View {
 
 ---
 
-### Advanced Configuration with `PortalTransitionConfig`
+### Advanced Configuration
 
-Portal provides comprehensive configuration through `PortalTransitionConfig`. The config accepts either `PortalAnimation` (iOS 15+) or `PortalAnimationWithCompletion` (iOS 17+) for the animation parameter:
+Portal provides direct parameter control for animation and styling, with optional corner radius transitions.
 
-**Basic Configuration (iOS 15+):**
+**Basic Animation (Default):**
 
 ```swift
-// Configuration with corner clipping
-let config = PortalTransitionConfig(
-    animation: PortalAnimation(
-        .spring(response: 0.5, dampingFraction: 0.8),
-        delay: 0.1,
-        duration: 0.5
-    ),
-    corners: PortalCorners(
-        source: 8,
-        destination: 16,
-        style: .continuous
-    )
-)
+// Simple animation with defaults
+.portalTransition(id: "myPortal", isActive: $isActive) {
+    MyLayerView()
+}
 
-// Configuration without corner clipping
-let simpleConfig = PortalTransitionConfig(
-    animation: PortalAnimation(.spring(response: 0.4, dampingFraction: 0.8))
-    // corners: nil (default) - no clipping applied
-)
-
-// Use with any portal transition
-.portalTransition(id: "myPortal", config: config, isActive: $isActive) {
+// Custom animation
+.portalTransition(
+    id: "myPortal",
+    isActive: $isActive,
+    animation: .spring(response: 0.5, dampingFraction: 0.8)
+) {
     MyLayerView()
 }
 ```
 
-**iOS 17+ Enhanced Configuration:**
-
-For iOS 17+, you can use `PortalAnimationWithCompletion` for more precise animation control:
+**With Corner Transitions:**
 
 ```swift
-let advancedConfig = PortalTransitionConfig(
-    animation: PortalAnimationWithCompletion(
-        .smooth(duration: 0.5),
-        delay: 0.1,
-        completionCriteria: .logicallyComplete
+// Animation with corner radius morphing
+.portalTransition(
+    id: "myPortal",
+    isActive: $isActive,
+    in: PortalCorners(
+        source: 8,
+        destination: 16,
+        style: .continuous
     ),
-    corners: PortalCorners(source: 12, destination: 20, style: .continuous)
-)
+    animation: .spring(response: 0.5, dampingFraction: 0.8)
+) {
+    MyLayerView()
+}
 ```
 
+**Completion Handling:**
+
+Portal transitions support completion callbacks to notify you when animations finish:
+
+```swift
+.portalTransition(
+    id: "myPortal",
+    isActive: $isActive,
+    animation: .smooth(duration: 0.5),
+    completion: { success in
+        if success {
+            print("Forward transition completed")
+            // Perform post-transition actions
+        } else {
+            print("Reverse transition completed")
+        }
+    }
+) {
+    MyLayerView()
+}
+```
+
+The completion handler receives a `Bool` parameter:
+- `true` - Forward transition completed (item became active)
+- `false` - Reverse transition completed (item became inactive)
+
+**Completion Criteria:**
+
+For advanced control over when the completion fires, use `completionCriteria`:
+
+```swift
+.portalTransition(
+    id: "myPortal",
+    isActive: $isActive,
+    animation: .smooth(duration: 0.5),
+    completionCriteria: .logicallyComplete, // Fires earlier
+    completion: { success in
+        // Called when animation is logically complete
+    }
+) {
+    MyLayerView()
+}
+```
+
+**Completion Criteria Options:**
+- **`.removed`** (default): Waits for animation to fully complete and be removed - most reliable
+- **`.logicallyComplete`**: Fires when animation logically completes - faster but may be less stable
+
 **Configuration Parameters:**
-- **`animation`**: Either `PortalAnimation` (iOS 15+) or `PortalAnimationWithCompletion` (iOS 17+)
-- **`corners`**: Optional `PortalCorners` configuration
+- **`animation`**: SwiftUI `Animation` value (defaults to `.smooth(duration: 0.4)`)
+- **`completionCriteria`**: When to fire the completion handler (defaults to `.removed`)
+- **`completion`**: Handler called when transition finishes (defaults to no-op)
+- **`in corners`**: Optional `PortalCorners` configuration
   - **When provided**: Clips views and transitions between source and destination corner radii
   - **When `nil` (default)**: No clipping is applied, content can extend beyond frame boundaries
-
-**Animation Type Summary:**
-- **`PortalAnimation`**: Works on iOS 15+, uses duration-based completion timing
-- **`PortalAnimationWithCompletion`**: iOS 17+ only, uses modern completion criteria for precise control
-
-Both animation types conform to `PortalAnimationProtocol` and can be used interchangeably in `PortalTransitionConfig`.
 
 ---
 

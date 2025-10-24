@@ -66,9 +66,7 @@ Use `.portalTransition(items:groupID:...)` to manage the group:
 .portalTransition(
     items: $selectedPhotos,
     groupID: "photoStack",
-    config: .init(
-        animation: PortalAnimation(.spring(response: 0.5, dampingFraction: 0.8))
-    )
+    animation: .spring(response: 0.5, dampingFraction: 0.8)
 ) { photo in
     PhotoLayerView(photo: photo)
 }
@@ -121,9 +119,7 @@ struct MultiPhotoGallery: View {
             .portalTransition(
                 items: $selectedPhotos,
                 groupID: "photoStack",
-                config: .init(
-                    animation: PortalAnimation(.spring(response: 0.5, dampingFraction: 0.8))
-                )
+                animation: .spring(response: 0.5, dampingFraction: 0.8)
             ) { photo in
                 PhotoLayerView(photo: photo)
             }
@@ -170,9 +166,7 @@ Add a stagger delay to create cascading animations where each item starts slight
 .portalTransition(
     items: $selectedPhotos,
     groupID: "photoStack",
-    config: .init(
-        animation: PortalAnimation(.spring(response: 0.5, dampingFraction: 0.8))
-    ),
+    animation: .spring(response: 0.5, dampingFraction: 0.8),
     staggerDelay: 0.05  // Each item starts 0.05s after the previous
 ) { photo in
     PhotoLayerView(photo: photo)
@@ -180,7 +174,7 @@ Add a stagger delay to create cascading animations where each item starts slight
 ```
 
 **Stagger Timing:**
-- **First item**: Starts at base delay (from config)
+- **First item**: Starts at base delay (internal system delay)
 - **Second item**: Starts at base delay + 0.05s
 - **Third item**: Starts at base delay + 0.10s
 - And so on...
@@ -196,26 +190,19 @@ Add a stagger delay to create cascading animations where each item starts slight
 
 ## Advanced Configuration
 
-### Custom Animation Per Group
+### Custom Animation and Styling Per Group
 
 ```swift
-let photoConfig = PortalTransitionConfig(
-    animation: PortalAnimation(
-        .spring(response: 0.4, dampingFraction: 0.8),
-        delay: 0.1,
-        duration: 0.5
-    ),
-    corners: PortalCorners(
-        source: 12,
-        destination: 16,
-        style: .continuous
-    )
-)
-
 .portalTransition(
     items: $selectedPhotos,
     groupID: "photoStack",
-    config: photoConfig,
+    in: PortalCorners(
+        source: 12,
+        destination: 16,
+        style: .continuous
+    ),
+    animation: .spring(response: 0.4, dampingFraction: 0.8),
+    completionCriteria: .removed,
     staggerDelay: 0.04
 ) { photo in
     PhotoLayerView(photo: photo)
@@ -230,7 +217,7 @@ The completion handler is called once when all group animations finish:
 .portalTransition(
     items: $selectedPhotos,
     groupID: "photoStack",
-    config: .init(animation: PortalAnimation(.spring)),
+    animation: .spring(response: 0.4, dampingFraction: 0.8),
     completion: { success in
         if success {
             print("All photos finished transitioning")
@@ -361,20 +348,24 @@ func portal<Item: Identifiable>(
 func portalTransition<Item: Identifiable, LayerView: View>(
     items: Binding<[Item]>,
     groupID: String,
-    config: PortalTransitionConfig = .init(),
+    in corners: PortalCorners? = nil,
+    animation: Animation = .smooth(duration: 0.4),
+    completionCriteria: AnimationCompletionCriteria = .removed,
     staggerDelay: TimeInterval = 0.0,
-    @ViewBuilder layerView: @escaping (Item) -> LayerView,
-    completion: @escaping (Bool) -> Void = { _ in }
+    completion: @escaping (Bool) -> Void = { _ in },
+    @ViewBuilder layerView: @escaping (Item) -> LayerView
 ) -> some View
 ```
 
 **Parameters**:
 - `items`: Binding to array of `Identifiable` items controlling transitions
 - `groupID`: Group identifier matching portal sources/destinations
-- `config`: Configuration for animation and styling
-- `staggerDelay`: Delay between each item's animation start (seconds)
+- `in corners`: Optional corner radius configuration for visual styling
+- `animation`: Animation to use for the transition (defaults to `.smooth(duration: 0.4)`)
+- `completionCriteria`: How to detect animation completion (defaults to `.removed`)
+- `staggerDelay`: Delay between each item's animation start (seconds, defaults to 0)
+- `completion`: Handler called when all animations complete (defaults to no-op)
 - `layerView`: Closure generating layer view for each item
-- `completion`: Handler called when all animations complete
 
 ---
 
