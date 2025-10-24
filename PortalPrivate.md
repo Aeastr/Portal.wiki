@@ -1,8 +1,8 @@
 # PortalPrivate
 
-**⚠️ Warning: This module uses private APIs (obfuscated) and is NOT recommended for App Store distribution.**
+**⚠️ Note: This module uses private UIKit APIs via runtime introspection (obfuscated). Consider the implications for your use case.**
 
-`PortalPrivate` reimplements Portal transitions using `_UIPortalView` for true view instance sharing, providing perfect state preservation and single-render performance.
+`PortalPrivate` reimplements Portal transitions using UIKit's portal view for true view instance sharing, providing perfect state preservation and single-render performance.
 
 ---
 
