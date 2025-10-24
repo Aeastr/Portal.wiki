@@ -10,6 +10,20 @@
 
 PortalPrivate uses view mirroring to display the exact same view instance at both source and destination. Unlike standard Portal which creates separate views, PortalPrivate shows a live mirror of the original view using Apple's `_UIPortalView`.
 
+## Technical Implementation
+
+### Obfuscation Strategy
+
+The module uses several techniques to access `_UIPortalView` safely:
+
+1. **Runtime Introspection** - Classes are resolved dynamically via `NSClassFromString()` with constructed strings
+2. **Type Erasure** - Private API objects stored as generic `UIView` or `AnyObject` types
+3. **Key-Value Coding** - Properties set using `setValue:forKey:` instead of direct access
+4. **Graceful Fallback** - Automatic fallback when APIs unavailable
+5. **No Compile-Time References** - No imports or direct symbols in binary
+
+This approach provides the functionality while minimizing detection risk through obfuscation.
+
 ## Key Differences from Portal
 
 | Feature | Portal | PortalPrivate |
