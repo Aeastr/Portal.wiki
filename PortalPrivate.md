@@ -17,6 +17,9 @@ PortalPrivate uses view mirroring to display the exact same view instance at bot
 The module uses several techniques to access `_UIPortalView` safely:
 
 1. **Compile-Time Macro Obfuscation** - Class names obfuscated using the [`#Obfuscate()`](https://github.com/Aeastr/Obfuscate) macro at compile-time
+   - The macro converts string literals to base64-encoded byte arrays at compile-time
+   - At runtime, the string is decoded from the byte array, preventing direct string matching in the binary
+   - Uses Swift macros (freestanding expression macro) to perform the transformation during compilation
 2. **Runtime Introspection** - Classes are resolved dynamically via `NSClassFromString()`
 3. **Type Erasure** - Private API objects stored as generic `UIView` or `AnyObject` types
 4. **Key-Value Coding** - Properties set using `setValue:forKey:` instead of direct access
