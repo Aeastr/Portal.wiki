@@ -181,13 +181,13 @@ Control when and how the transition occurs:
 ```swift
 .flowingHeader(
     "Title",
-    transitionStartOffset: -30,  // Start transition 30pts after scroll begins
+    transitionstartAt: -30,  // Start transition 30pts after scroll begins
     transitionRange: 60          // Transition over 60pts of scroll
 )
 ```
 
 **Parameters:**
-- `transitionStartOffset` - How far to scroll before transition begins (negative = after scroll starts, positive = before)
+- `transitionstartAt` - How far to scroll before transition begins (negative = after scroll starts, positive = before)
 - `transitionRange` - Distance over which the transition occurs (larger = smoother, smaller = snappier)
 
 ### Header Styling
@@ -354,7 +354,6 @@ FlowingHeader works best with **simple NavigationStack hierarchies**. It may hav
 
 - **Navigation pushes** (`.navigationDestination`) - The header system can become confused when navigating between views
 - **Complex navigation hierarchies** - Deep navigation stacks may break anchor tracking
-- **Modal presentations over navigation** - Sheets and fullscreen covers can disrupt the header system
 
 **Recommended approach:**
 ```swift
