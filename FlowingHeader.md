@@ -32,7 +32,7 @@ import PortalFlowingHeader
 
 ## Basic Usage
 
-FlowingHeader follows SwiftUI conventions with multiple initializer patterns, similar to `Button`:
+FlowingHeader uses a three-modifier pattern to create smooth scroll-based animations:
 
 ### Text-Only Header
 
@@ -41,114 +41,121 @@ The simplest header with just title and subtitle:
 ```swift
 NavigationStack {
     ScrollView {
-        FlowingHeaderView("Settings", subtitle: "Manage your preferences")
-        
+        FlowingHeaderView()
+
         // Your content here
         SettingsList()
     }
-    .flowingHeaderDestination("Settings")
+    .flowingHeaderDestination()
 }
-.flowingHeader("Settings")
+.flowingHeader(
+    title: "Settings",
+    subtitle: "Manage your preferences"
+)
 ```
 
-### System Image Header
+### Header with Accessory
 
-Add an SF Symbol accessory:
+Add a custom accessory view that flows with the title:
 
 ```swift
 NavigationStack {
     ScrollView {
-        FlowingHeaderView(
-            "Favorites",
-            systemImage: "star.fill", 
-            subtitle: "Your starred items"
-        )
-        .tint(.yellow)  // Use standard SwiftUI tinting!
-        
+        FlowingHeaderView()
+
         ForEach(items) { item in
             ItemRow(item: item)
         }
     }
-    .flowingHeaderDestination("Favorites", systemImage: "star.fill")
+    .flowingHeaderDestination(displays: [.title, .accessory])
 }
-.flowingHeader("Favorites", systemImage: "star.fill")
+.flowingHeader(
+    title: "Favorites",
+    subtitle: "Your starred items",
+    displays: [.title, .accessory]
+) {
+    Image(systemName: "star.fill")
+        .font(.system(size: 64))
+        .foregroundStyle(.yellow)
+}
 ```
 
-### Image Header
+### Custom View with Layout Control
 
-Add a custom image accessory from your app bundle:
+Control how accessories are positioned in the navigation bar:
 
 ```swift
 NavigationStack {
     ScrollView {
-        FlowingHeaderView(
-            "Gallery",
-            image: Image("patina"), 
-            subtitle: "Your collection"
-        )
-        
-        ForEach(items) { item in
-            ItemRow(item: item)
-        }
-    }
-    .flowingHeaderDestination("Gallery", image: Image("patina"))
-}
-.flowingHeader("Gallery", image: Image("patina"))
-```
+        FlowingHeaderView()
 
-
-### Custom View Header  
-
-For complex headers with custom accessory views:
-
-```swift
-NavigationStack {
-    ScrollView {
-        FlowingHeaderView("Profile", subtitle: "Account settings") {
-            UserAvatar(user: currentUser, size: 100)
-        }
-        .padding(.horizontal, 24)
-        .padding(.vertical, 20)
-        
         ProfileSettingsView()
     }
-    .flowingHeaderDestination("Profile") {
-        // Use lightweight placeholder - it's just for anchor positioning
-        Color.clear.frame(width: 32, height: 32)
-    }
+    .flowingHeaderDestination(displays: [.title, .accessory])
 }
-.flowingHeader("Profile", customView: AnyView(UserAvatarSmall()))
+.flowingHeader(
+    title: "Profile",
+    subtitle: "Account settings",
+    displays: [.title, .accessory],
+    layout: .vertical  // Stack accessory above title
+) {
+    Image(systemName: "person.circle")
+        .font(.system(size: 64))
+        .foregroundStyle(.blue)
+}
 ```
 
 ## Flow Control
 
-FlowingHeader supports fine-grained control over which elements animate to the navigation bar:
+FlowingHeader supports fine-grained control over which elements animate to the navigation bar using the `displays` parameter:
 
-### Title Only (Static Header Content)
+### Title Only
 ```swift
-// Title flows, header accessory stays static during scroll
-.flowingHeader("Settings")
+// Only title flows to navigation bar
+.flowingHeader(
+    title: "Settings",
+    subtitle: "Manage your preferences",
+    displays: [.title]  // Default behavior
+)
 ```
 
-### Title + System Image Flow
+### Title + Accessory Flow
 ```swift
-// Both title and system image accessory flow to navigation bar
-.flowingHeader("Messages", systemImage: "message.fill")
+// Both title and accessory flow to navigation bar
+.flowingHeader(
+    title: "Messages",
+    subtitle: "Stay connected",
+    displays: [.title, .accessory]
+) {
+    Image(systemName: "message.fill")
+        .font(.system(size: 64))
+}
 ```
 
-### Title + Image Flow
+### Controlling What Shows in Header vs Nav Bar
+
+You can independently control what displays in the header and what flows to the nav bar:
+
 ```swift
-// Both title and image accessory flow to navigation bar
-.flowingHeader("Gallery", image: Image("patina"))
+NavigationStack {
+    ScrollView {
+        // Show both title and accessory in header
+        FlowingHeaderView(displays: [.title, .accessory])
+    }
+    // Only title flows to nav bar (accessory stays in header)
+    .flowingHeaderDestination(displays: [.title])
+}
+.flowingHeader(
+    title: "Photos",
+    subtitle: "Your collection",
+    displays: [.title]  // Only title flows
+) {
+    Image(systemName: "photo.on.rectangle.angled")
+        .font(.system(size: 64))
+}
 ```
 
-### Title + Custom View Flow  
-```swift
-// Both title and custom view accessory flow to navigation bar
-.flowingHeader("Profile", customView: AnyView(UserAvatarSmall()))
-```
-
-The presence or absence of `systemImage`/`image`/`customView` parameters in `.flowingHeader()` determines which accessory flows to the navigation bar.
+The `displays` parameter in `.flowingHeader()` and `.flowingHeaderDestination()` determines which components create anchor points for animation.
 
 ## Architecture
 
@@ -176,29 +183,27 @@ NavigationStack {           // ← Navigation container
 
 ### Transition Timing
 
-Control when and how the transition occurs:
+Transition timing is controlled by `FlowingHeaderTokens` constants (currently not customizable via API):
 
-```swift
-.flowingHeader(
-    "Title",
-    transitionstartAt: -30,  // Start transition 30pts after scroll begins
-    transitionRange: 60          // Transition over 60pts of scroll
-)
-```
-
-**Parameters:**
-- `transitionstartAt` - How far to scroll before transition begins (negative = after scroll starts, positive = before)
-- `transitionRange` - Distance over which the transition occurs (larger = smoother, smaller = snappier)
+- `transitionDuration: 0.4` - Animation duration for transitions
+- `scrollAnimationDuration: 0.3` - Duration for scroll-driven updates
+- `transitionRange: 40` - Distance over which transition occurs (in points)
+- `accessoryStartDivisor: 3` - When accessory flows, transition starts at `accessoryHeight / 3`
 
 ### Header Styling
 
-Use standard SwiftUI modifiers as shown in the examples:
+FlowingHeaderView automatically handles layout. Apply styling to the accessory view in the `.flowingHeader()` modifier:
 
 ```swift
-FlowingHeaderView("Messages", systemImage: "message.circle.fill", subtitle: "Stay connected")
-    .tint(.green)                   // Icon color
-    .padding(.horizontal, 24)       // Horizontal spacing
-    .padding(.vertical, 20)         // Vertical spacing
+.flowingHeader(
+    title: "Messages",
+    subtitle: "Stay connected",
+    displays: [.title, .accessory]
+) {
+    Image(systemName: "message.circle.fill")
+        .font(.system(size: 64))
+        .foregroundStyle(.green)
+}
 ```
 
 ### Accessory Layout
@@ -206,15 +211,15 @@ FlowingHeaderView("Messages", systemImage: "message.circle.fill", subtitle: "Sta
 Control how accessories are positioned in the navigation bar:
 
 ```swift
-NavigationStack {
-    ScrollView {
-        FlowingHeaderView("Profile", systemImage: "person.circle", subtitle: "Settings")
-        // Content...
-    }
-    .flowingHeaderDestination("Profile", systemImage: "person.circle")
+.flowingHeader(
+    title: "Profile",
+    subtitle: "Settings",
+    displays: [.title, .accessory],
+    layout: .vertical  // Stack accessory above title
+) {
+    Image(systemName: "person.circle")
+        .font(.system(size: 64))
 }
-.flowingHeader("Profile", systemImage: "person.circle")
-.flowingHeaderLayout(.vertical)  // Stack accessory above title
 ```
 
 **Layout Options:**
@@ -227,22 +232,35 @@ Start simple and add complexity as needed:
 
 ```swift
 // Start with basics (text-only)
-FlowingHeaderView("Settings", subtitle: "Manage your preferences")
+.flowingHeader(title: "Settings", subtitle: "Manage your preferences")
 
-// Add a system icon
-FlowingHeaderView("Photos", systemImage: "camera.fill", subtitle: "Your memories")
-
-// Add a bundle image
-FlowingHeaderView("Gallery", image: Image("patina"), subtitle: "Your collection")
+// Add an accessory
+.flowingHeader(
+    title: "Photos",
+    subtitle: "Your memories",
+    displays: [.title, .accessory]
+) {
+    Image(systemName: "camera.fill")
+        .font(.system(size: 64))
+}
 
 // Add styling
-FlowingHeaderView("Messages", systemImage: "message.circle.fill", subtitle: "Stay connected")
-    .tint(.green)
-    .padding(.horizontal, 24)
-    .padding(.vertical, 20)
+.flowingHeader(
+    title: "Messages",
+    subtitle: "Stay connected",
+    displays: [.title, .accessory]
+) {
+    Image(systemName: "message.circle.fill")
+        .font(.system(size: 64))
+        .foregroundStyle(.green)
+}
 
 // Or go fully custom
-FlowingHeaderView("Profile", subtitle: "Your account") {
+.flowingHeader(
+    title: "Profile",
+    subtitle: "Your account",
+    displays: [.title, .accessory]
+) {
     UserAvatar(user: user, size: 100)
 }
 ```
@@ -254,83 +272,103 @@ FlowingHeaderView("Profile", subtitle: "Your account") {
 ```swift
 NavigationStack {
     ScrollView {
-        FlowingHeaderView("Photos", systemImage: "camera.fill", subtitle: "Your memories")
+        FlowingHeaderView()
         // Content...
     }
-    .flowingHeaderDestination("Photos")
+    .flowingHeaderDestination()
 }
-.flowingHeader("Photos") // Only title animates to nav bar
+.flowingHeader(
+    title: "Photos",
+    subtitle: "Your memories",
+    displays: [.title]  // Only title flows
+) {
+    Image(systemName: "camera.fill")
+        .font(.system(size: 64))
+}
 ```
-
 
 ### Flowing Accessory (Everything Animates)
 
 ```swift
 NavigationStack {
     ScrollView {
-        FlowingHeaderView("Gallery", image: Image("hero"), subtitle: "Your collection")
+        FlowingHeaderView()
         // Content...
     }
-    .flowingHeaderDestination("Gallery", image: Image("hero"))
+    .flowingHeaderDestination(displays: [.title, .accessory])
 }
-.flowingHeader("Gallery", image: Image("hero")) // Both title and image flow
+.flowingHeader(
+    title: "Gallery",
+    subtitle: "Your collection",
+    displays: [.title, .accessory]
+) {
+    Image(systemName: "photo.on.rectangle.angled")
+        .font(.system(size: 64))
+}
 ```
 
-### Custom View with Lightweight Destination
+### Custom View Accessory
 
 ```swift
 NavigationStack {
     ScrollView {
-        FlowingHeaderView("Profile", subtitle: "Settings") {
-            UserAvatar(size: 100) // Full avatar in header
-        }
+        FlowingHeaderView()
         // Content...
     }
-    .flowingHeaderDestination("Profile") {
-        Color.clear.frame(width: 32, height: 32) // Lightweight placeholder
-    }
+    .flowingHeaderDestination(displays: [.title, .accessory])
 }
-.flowingHeader("Profile", customView: AnyView(UserAvatar(size: 32)))
+.flowingHeader(
+    title: "Profile",
+    subtitle: "Settings",
+    displays: [.title, .accessory]
+) {
+    UserAvatar(size: 64)
+}
 ```
 
 ## Advanced Usage
 
 ### Dynamic Headers
 
-Switch header styles at runtime using optional parameters:
+Control which components flow based on state:
 
 ```swift
-@State private var showIcon = false
+@State private var showAccessory = true
 
 .flowingHeader(
-    "Title",
-    systemImage: showIcon ? "star.fill" : nil
-)
+    title: "Title",
+    subtitle: "Subtitle",
+    displays: showAccessory ? [.title, .accessory] : [.title]
+) {
+    if showAccessory {
+        Image(systemName: "star.fill")
+            .font(.system(size: 64))
+    }
+}
 ```
 
-**Important:** 
-- Never apply `.frame()` to views inside `.flowingHeader()` - sizing is automatic
-- Priority: customView > image > systemImage
+### Multiple Headers (Not Supported)
 
-### Multiple Headers
-
-For complex screens with multiple sections:
+FlowingHeader currently supports only one flowing header per NavigationStack. For complex screens, use one FlowingHeader and standard section headers:
 
 ```swift
-ScrollView {
-    // Main header
-    FlowingHeaderView("Dashboard", subtitle: "Welcome back") {
-        UserProfile()
+NavigationStack {
+    ScrollView {
+        FlowingHeaderView()
+
+        // Section headers (non-flowing)
+        SectionHeader("Recent Activity")
+        ActivityFeed()
+
+        SectionHeader("Quick Actions")
+        ActionGrid()
     }
-    
-    // Section headers (non-flowing)
-    SectionHeader("Recent Activity")
-    ActivityFeed()
-    
-    SectionHeader("Quick Actions") 
-    ActionGrid()
+    .flowingHeaderDestination()
 }
-.flowingHeaderDestination("Dashboard") { UserProfile() }
+.flowingHeader(
+    title: "Dashboard",
+    subtitle: "Welcome back"
+)
 ```
 
 ### Dynamic Content
@@ -338,12 +376,15 @@ ScrollView {
 Headers that update based on data:
 
 ```swift
-FlowingHeaderView(
-    viewModel.categoryName,
-    systemImage: viewModel.categoryIcon, 
-    subtitle: "\(viewModel.items.count) items"
-)
-.tint(viewModel.categoryColor)
+.flowingHeader(
+    title: viewModel.categoryName,
+    subtitle: "\(viewModel.items.count) items",
+    displays: [.title, .accessory]
+) {
+    Image(systemName: viewModel.categoryIcon)
+        .font(.system(size: 64))
+        .foregroundStyle(viewModel.categoryColor)
+}
 ```
 
 ## Limitations
@@ -382,44 +423,27 @@ NavigationStack {
 ### Other Limitations
 
 - **iOS 18+ only** - Uses scroll tracking APIs not available in earlier versions
-- **ScrollView dependent** - Designed specifically for ScrollView, may not work with List in all cases
-- **Single header per view** - Multiple FlowingHeaders in one view are not supported
+- **ScrollView dependent** - Designed specifically for ScrollView, may not work with List
+- **Single header per NavigationStack** - Multiple FlowingHeaders are not supported
 - **Performance with complex custom views** - Very complex custom views may cause frame drops
+- **No frame modifiers on accessories** - Sizing is handled automatically, don't apply `.frame()` to accessory views
 
 ## Performance Notes
 
 - Headers are optimized for smooth 120fps scrolling
 - Anchor calculations are cached during scroll
-- Custom views should be lightweight for best performance
-- Large images should use async loading
-
-### Lightweight Placeholders
-
-For custom view destinations, use lightweight placeholders since they're invisible and only serve as anchor points:
-
-```swift
-// ✅ Good - Lightweight placeholder
-.flowingHeaderDestination("Profile") {
-    Color.clear.frame(width: 32, height: 32)
-}
-.flowingHeader("Profile", customView: AnyView(UserAvatar()))
-
-// ❌ Avoid - Heavy view rendered invisibly
-.flowingHeaderDestination("Profile") {
-    ComplexUserProfileView(user: user) // Waste of resources
-}
-```
-
-The destination views are completely invisible (`opacity(0)`) and only used for anchor positioning, so simple geometric placeholders work perfectly.
+- Custom accessory views should be lightweight for best performance
+- The destination anchors are invisible and only used for positioning
 
 ## Troubleshooting
 
 ### Header Not Animating
 
-1. **Check modifier placement** - `.flowingHeader()` must be outside `NavigationStack`
-2. **Verify title matching** - Titles in all three places must be identical
+1. **Check modifier placement** - `.flowingHeader()` must be outside `NavigationStack`, `.flowingHeaderDestination()` inside
+2. **Verify FlowingHeaderView exists** - Must have `FlowingHeaderView()` in your ScrollView
 3. **Ensure iOS 18+** - FlowingHeader requires iOS 18.0 or later
-4. **Navigation conflicts** - Remove FlowingHeader from views with `.navigationDestination`
+4. **Check displays parameter** - Components in `displays` need anchors in both source and destination to flow
+5. **Navigation conflicts** - Remove FlowingHeader from views with `.navigationDestination`
 
 ### Header Breaks After Navigation
 
@@ -435,15 +459,15 @@ This is a **known limitation**. FlowingHeader may stop working after:
 
 ### Jerky Animations
 
-- Reduce custom view complexity
+- Reduce custom accessory view complexity
 - Use `.drawingGroup()` for complex custom views
 - Ensure consistent frame rates
 
-### Custom View Sizing Issues  
+### Accessory Not Appearing in Nav Bar
 
-- Custom views should have intrinsic content size
-- Use `.frame()` to constrain dimensions if needed
-- Test with various screen sizes
+- Verify `displays` includes `.accessory` in both `.flowingHeader()` and `.flowingHeaderDestination()`
+- Ensure accessory view is provided in `.flowingHeader()` closure
+- Check that `FlowingHeaderView()` is present in ScrollView
 
 ## See Also
 
