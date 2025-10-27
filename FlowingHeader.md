@@ -226,6 +226,39 @@ Control how accessories are positioned in the navigation bar:
 - `.horizontal` (default) - Accessory positioned side-by-side with title
 - `.vertical` - Accessory stacked on top of title
 
+### Snapping Behavior
+
+Control how the header snaps when scrolling stops in the transition zone:
+
+```swift
+.flowingHeader(
+    title: "Profile",
+    subtitle: "Settings",
+    snappingBehavior: .directional  // Snap based on scroll direction
+)
+```
+
+**Snapping Options:**
+- `.directional` (default) - Snaps based on scroll direction:
+  - When scrolling **down** → snaps to destination (1.0)
+  - When scrolling **up** → snaps to source (0.0)
+  - Remembers snap state to prevent oscillation
+- `.nearest` - Snaps to nearest position (0.0 or 1.0) based on midpoint (0.5)
+- `.none` - No snapping, header stays at current scroll progress
+
+**When Snapping Occurs:**
+- Only when scroll stops in the transition zone (progress between 0.0 and 1.0)
+- If already at 0.0 or 1.0, no snapping occurs
+
+**Directional Behavior Details:**
+
+The `.directional` snapping behavior prevents the header from bouncing back and forth:
+- When you stop scrolling halfway through the transition, it snaps in the direction you were scrolling
+- If you've snapped and continue scrolling in the same direction, the header stays snapped
+- Only when you reverse scroll direction does the header resume animating
+
+This creates a more predictable, less jarring user experience compared to always snapping to the nearest position.
+
 ### Progressive Enhancement
 
 Start simple and add complexity as needed:
@@ -255,11 +288,19 @@ Start simple and add complexity as needed:
         .foregroundStyle(.green)
 }
 
+// Customize snapping behavior
+.flowingHeader(
+    title: "Gallery",
+    subtitle: "Your photos",
+    snappingBehavior: .none  // No snapping
+)
+
 // Or go fully custom
 .flowingHeader(
     title: "Profile",
     subtitle: "Your account",
-    displays: [.title, .accessory]
+    displays: [.title, .accessory],
+    snappingBehavior: .directional
 ) {
     UserAvatar(user: user, size: 100)
 }
