@@ -1,6 +1,19 @@
 # _PortalPrivate
 
-**Note:** This module uses private UIKit APIs. Class names are obfuscated at compile-time.
+> **WARNING: Private API — Use at Your Own Risk**
+>
+> This module uses Apple's private `_UIPortalView` API. Apps using private APIs **may be rejected by App Store Review** or break without warning in future iOS updates.
+>
+> **By using this module, you acknowledge and accept:**
+> - Your app may be rejected during App Store review
+> - The API may change or break in any iOS update
+> - Portal, Aether, and any maintainers assume **no responsibility** for App Store rejections, app crashes, runtime failures, or any other issues arising from private API usage
+>
+> **Use at your own discretion. You accept full responsibility for any consequences.**
+
+Class names are obfuscated at compile-time to reduce detection likelihood, but this is not a guarantee of App Store approval.
+
+---
 
 `_PortalPrivate` provides the same API as PortalTransitions but uses Apple's private `_UIPortalView` for true view mirroring instead of layer snapshots.
 
