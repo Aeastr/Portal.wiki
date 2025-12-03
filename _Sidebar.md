@@ -3,31 +3,31 @@
 ## PortalTransitions
 
 #### Getting Started
-- [[PortalTransitions-Basic-Usage|Basic Usage]]
-- [[PortalTransitions-How-It-Works|How It Works]]
+- [[Basic Usage|PortalTransitions-Basic-Usage]]
+- [[How It Works|PortalTransitions-How-It-Works]]
 
 #### Customization
-- [[PortalTransitions-Animation-Options|Animation Options]]
-- [[PortalTransitions-Animated-Layers|Animated Layers]]
+- [[Animation Options|PortalTransitions-Animation-Options]]
+- [[Animated Layers|PortalTransitions-Animated-Layers]]
 
 #### Advanced
-- [[PortalTransitions-Transferring-Portals|Transferring Portals]]
-- [[PortalTransitions-Group-Animations|Group Animations]]
+- [[Transferring Portals|PortalTransitions-Transferring-Portals]]
+- [[Group Animations|PortalTransitions-Group-Animations]]
 
 #### Development
-- [[PortalTransitions-Debug-Overlays|Debug Overlays]]
+- [[Debug Overlays|PortalTransitions-Debug-Overlays]]
 
 ## PortalHeaders
 
 #### Getting Started
-- [[PortalHeaders-Basic-Usage|Basic Usage]]
+- [[Basic Usage|PortalHeaders-Basic-Usage]]
 
 #### Customization
-- [[PortalHeaders-Snapping-Behavior|Snapping Behavior]]
+- [[Snapping Behavior|PortalHeaders-Snapping-Behavior]]
 
 #### Development
-- [[PortalHeaders-Debug-Overlays|Debug Overlays]]
+- [[Debug Overlays|PortalHeaders-Debug-Overlays]]
 
 ## _PortalPrivate
 
-- [[_PortalPrivate|Overview]]
+- [[Overview|_PortalPrivate]]

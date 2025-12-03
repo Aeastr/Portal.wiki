@@ -14,7 +14,7 @@ Animate views between navigation contexts â€” sheets, navigation stacks, tabs â€
 - Uses standard SwiftUI APIs
 - Safe for App Store
 
-Start with [[PortalTransitions-Basic-Usage|Basic Usage]] to set up your first transition.
+Start with [[Basic Usage|PortalTransitions-Basic-Usage]] to set up your first transition.
 
 ### PortalHeaders
 
@@ -24,7 +24,7 @@ Scroll-based header transitions that flow into the navigation bar, similar to Mu
 - Uses advanced scroll tracking APIs
 - Safe for App Store
 
-Start with [[PortalHeaders-Basic-Usage|Basic Usage]] to create a flowing header.
+Start with [[Basic Usage|PortalHeaders-Basic-Usage]] to create a flowing header.
 
 ### _PortalPrivate
 
@@ -34,7 +34,7 @@ Same API as PortalTransitions, but uses Apple's private `_UIPortalView` for true
 - Uses private UIKit API (obfuscated)
 - **May be rejected by App Store Review**
 
-See [[_PortalPrivate|Overview]] for usage and important disclaimers.
+See [[Overview|_PortalPrivate]] for usage and important disclaimers.
 
 ## Installation
 
@@ -54,7 +54,7 @@ import _PortalPrivate     // View mirroring (private API)
 
 ## Quick Links
 
-- [[PortalTransitions-How-It-Works|How Portal Transitions Work]]
-- [[PortalTransitions-Animation-Options|Animation Options]]
-- [[PortalTransitions-Group-Animations|Group Animations]]
-- [[PortalHeaders-Snapping-Behavior|Header Snapping Behavior]]
+- [[How Portal Transitions Work|PortalTransitions-How-It-Works]]
+- [[Animation Options|PortalTransitions-Animation-Options]]
+- [[Group Animations|PortalTransitions-Group-Animations]]
+- [[Header Snapping Behavior|PortalHeaders-Snapping-Behavior]]
