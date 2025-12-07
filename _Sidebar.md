@@ -9,6 +9,7 @@
 #### Customization
 - [[Animation Options|PortalTransitions-Animation-Options]]
 - [[Animated Layers|PortalTransitions-Animated-Layers]]
+- [[Item-Based Animated Layers|PortalTransitions-Item-Based-Animated-Layers]]
 
 #### Advanced
 - [[Transferring Portals|PortalTransitions-Transferring-Portals]]
