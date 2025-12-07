@@ -36,12 +36,32 @@ When the user swipes to a new page, call `transferActivePortal` and update the b
 .onChange(of: currentIndex) { oldIndex, newIndex in
     let oldItem = items[oldIndex]
     let newItem = items[newIndex]
-    portalModel.transferActivePortal(from: "\(oldItem.id)", to: "\(newItem.id)")
+    portalModel.transferActivePortal(from: oldItem, to: newItem)
     portalItem = newItem
 }
 ```
 
 The modifier automatically updates the layer view content to match the new item.
+
+## API Variants
+
+Portal provides two versions of the transfer method:
+
+### Item-Based (Recommended)
+
+For `Identifiable` items, use the type-safe version:
+
+```swift
+portalModel.transferActivePortal(from: oldItem, to: newItem)
+```
+
+### String ID-Based
+
+For static string portal IDs:
+
+```swift
+portalModel.transferActivePortal(from: "panel1", to: "panel2")
+```
 
 ### 4. Separate Sheet and Portal State
 

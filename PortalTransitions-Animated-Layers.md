@@ -51,19 +51,27 @@ struct ScalingLayer<Content: View>: AnimatedPortalLayer {
 Use your animated layer in both the source view and the `portalTransition` layer:
 
 ```swift
-// In the grid
-ScalingLayer(portalID: "\(item.id)") {
-    ItemContent(item: item)
+// Source view
+ScalingLayer(portalID: "hero") {
+    ItemContent()
 }
-.portal(item: item, .source)
+.portal(id: "hero", .source)
 
-// In the transition
-.portalTransition(item: $selectedItem) { item in
-    ScalingLayer(portalID: "\(item.id)") {
-        ItemContent(item: item)
+// Destination view
+ScalingLayer(portalID: "hero") {
+    ItemContent()
+}
+.portal(id: "hero", .destination)
+
+// Transition
+.portalTransition(id: "hero", isActive: $showDetail) {
+    ScalingLayer(portalID: "hero") {
+        ItemContent()
     }
 }
 ```
+
+> **Note:** For item-based portals using `Identifiable` items, see [[Item-Based Animated Layers|PortalTransitions-Item-Based-Animated-Layers]].
 
 ## Bounce Effect Example
 
