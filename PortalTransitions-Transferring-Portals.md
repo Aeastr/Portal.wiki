@@ -36,7 +36,7 @@ When the user swipes to a new page, call `transferActivePortal` and update the b
 .onChange(of: currentIndex) { oldIndex, newIndex in
     let oldItem = items[oldIndex]
     let newItem = items[newIndex]
-    portalModel.transferActivePortal(from: oldItem, to: newItem)
+    portalModel.transferActivePortal(fromItem: oldItem, toItem: newItem)
     portalItem = newItem
 }
 ```
@@ -49,19 +49,50 @@ Portal provides two versions of the transfer method:
 
 ### Item-Based (Recommended)
 
-For `Identifiable` items, use the type-safe version:
-
 ```swift
-portalModel.transferActivePortal(from: oldItem, to: newItem)
+func transferActivePortal<Item: Identifiable>(fromItem: Item, toItem: Item)
 ```
 
-### String ID-Based
-
-For static string portal IDs:
+Use this when working with `Identifiable` items. It extracts the IDs automatically:
 
 ```swift
+portalModel.transferActivePortal(fromItem: oldItem, toItem: newItem)
+```
+
+### ID-Based
+
+```swift
+func transferActivePortal<ID: Hashable>(from fromID: ID, to toID: ID)
+```
+
+Use this when working directly with IDs. Works with any `Hashable` type—strings, UUIDs, integers, etc.:
+
+```swift
+// With string IDs
 portalModel.transferActivePortal(from: "panel1", to: "panel2")
+
+// With item IDs directly
+portalModel.transferActivePortal(from: oldItem.id, to: newItem.id)
 ```
+
+### Why Two Versions?
+
+Ideally, the item-based version would use matching parameter labels:
+
+```swift
+// This would be more consistent, but causes a compiler crash
+func transferActivePortal<Item: Identifiable>(from fromItem: Item, to toItem: Item)
+```
+
+However, this triggers a Swift compiler crash in Xcode 26.1+ under specific conditions:
+
+1. The view has a `@Binding` of an `Identifiable` type (e.g., `@Binding var portalItem: CarouselItem?`)
+2. You call the `Identifiable` overload with `from:`/`to:` labels
+3. You assign to that binding after the call
+
+The compiler crashes with `"Please submit a bug report"` during compilation—no useful diagnostic.
+
+Using distinct parameter labels (`fromItem:`/`toItem:`) avoids the crash entirely. The original `from:`/`to:` overload is commented out in `CrossModel.swift` and can be re-enabled if Apple fixes the bug.
 
 ### 4. Separate Sheet and Portal State
 
